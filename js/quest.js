@@ -542,7 +542,7 @@
     const fight = mode === 'fight';
     $('qPreview').hidden = !fight;
     $('qRun').hidden = !fight;
-    $('qPrepTitle').textContent = fight ? 'Choose your team' : 'My friends';
+    $('qPrepTitle').textContent = fight ? 'Choose your team' : 'My team';
     $('qPrepHelp').textContent = fight
       ? 'Pick up to 3 friends. A ⭐ means that friend is an expert against one of these monsters: they hit harder. Every friend has a special power.'
       : 'Pick up to 3 friends for your team. Rescue caged friends to find more!';
