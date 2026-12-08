@@ -94,29 +94,46 @@ async function newPlayer(page, url, band) {
     const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } });
     const page = await ctx.newPage(); watch(page);
     await newPlayer(page, server.url, '2-3');
-    await page.evaluate(() => { const o = MGC.makeShare; MGC.makeShare = (b, s) => (window.__share = o(b, s)); });
+    await page.evaluate(() => { const o = MGC.makePuzzle; MGC.makePuzzle = (b, s, n) => (window.__share = o(b, s, n)); });
     await page.click('[data-game=share]'); await page.click('#playNow');
     await page.waitForSelector('#share:not([hidden])');
     assert(await page.isVisible('#share .keyhint'), 'laptop sees the key hint');
-    const ans = await page.evaluate(() => { const p = window.__share; for (let c = 1; c <= 24; c++) for (let s = 1; s <= 24; s++) if (MGC.checkShare(p, c, s).ok) return { c, s }; return null; });
-    assert(ans, 'a fair share exists');
-    // row 1 is "cut into" (highlighted first); ArrowDown goes to "each friend gets"; ArrowUp goes back
-    assert.strictEqual(await page.evaluate(() => document.getElementById('cutRow').classList.contains('kb-row')), true);
+    const ans = await page.evaluate(() => window.__share);
+    assert.strictEqual(ans.kind, 'share');
+    const hasKb = (id) => page.evaluate((i) => document.getElementById(i).classList.contains('kb-row'), id);
+    // the top number row is highlighted first; ArrowDown goes to the bottom number; ArrowUp goes back
+    assert.strictEqual(await hasKb('nRow'), true);
     await page.keyboard.press('ArrowDown');
-    assert.strictEqual(await page.evaluate(() => document.getElementById('eachRow').classList.contains('kb-row')), true, 'ArrowDown moves to the second entry');
+    assert.strictEqual(await hasKb('dRow'), true, 'ArrowDown moves to the bottom number');
     await page.keyboard.press('ArrowUp');
-    assert.strictEqual(await page.evaluate(() => document.getElementById('cutRow').classList.contains('kb-row')), true, 'ArrowUp moves back');
-    // type the cuts (two digits typed quickly make one number), then arrow down and set the slices each friend gets with the arrow keys
-    await page.keyboard.type(String(ans.c));
-    assert.strictEqual(await page.evaluate(() => document.getElementById('cutVal').textContent.replace(/\D/g, '')), String(ans.c), 'typed number sets the cuts');
+    assert.strictEqual(await hasKb('nRow'), true, 'ArrowUp moves back');
+    // type the top number, arrow down, type the bottom number (two quick digits make one number), then Enter checks
+    await page.keyboard.type(String(ans.n));
+    assert.strictEqual(await page.evaluate(() => document.getElementById('nVal').textContent), String(ans.n), 'typed number sets the top number');
     await page.keyboard.press('ArrowDown');
-    for (let i = 1; i < ans.s; i++) await page.keyboard.press('ArrowRight');
-    assert.strictEqual(await page.evaluate(() => document.getElementById('eachVal').textContent.replace(/\D/g, '')), String(ans.s), 'right arrow raised the second entry');
-    if (ans.s > 1) { await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowRight'); } // left lowers it, right raises it back
+    await page.keyboard.type(String(ans.d));
+    assert.strictEqual(await page.evaluate(() => document.getElementById('dVal').textContent), String(ans.d), 'typed number sets the bottom number');
+    if (ans.d > 2) { await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowRight'); } // left lowers it, right raises it back (2 is the smallest bottom number)
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#panel:not([hidden])', { timeout: 5000 });
+    assert(/That is the amount/.test(await page.textContent('#panelTitle')), 'Enter checked the fraction; got: ' + (await page.textContent('#panelTitle')) + ' / wanted ' + ans.n + '/' + ans.d);
+    await page.click('#panelBtn');
+    // step 2: the arrow keys set the slices each friend gets
+    for (let i = 0; i < ans.s; i++) await page.keyboard.press('ArrowRight');
+    assert.strictEqual(await page.evaluate(() => document.getElementById('eachVal').textContent.replace(/\D/g, '')), String(ans.s + 1 > 24 ? 24 : ans.s + 1), 'right arrow raised the slices (it started at 1)');
+    await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('Enter');
     await page.waitForSelector('#panel:not([hidden])', { timeout: 5000 });
     const title = await page.textContent('#panelTitle');
-    assert(/Fair shares/.test(title), 'Enter shared the pizza; got: ' + title + ' / ' + (await page.textContent('#panelText')) + ' / wanted ' + JSON.stringify(ans));
+    assert(/Fair shares/.test(title), 'Enter shared the pizza; got: ' + title + ' / ' + (await page.textContent('#panelText')) + ' / wanted ' + ans.s);
+    await page.click('#panelBtn');
+    // puzzle 2 may be a "which table" puzzle: the 1, 2 and 3 keys pick Table A, Table B and the same
+    if ((await page.evaluate(() => window.__share)).kind === 'compare') {
+      const k = await page.evaluate(() => window.__share);
+      await page.keyboard.press(k.answer === 'A' ? '1' : k.answer === 'B' ? '2' : '3');
+      await page.waitForSelector('#panel:not([hidden])', { timeout: 5000 });
+      assert(/Fair shares/.test(await page.textContent('#panelTitle')), 'the number key picked the right table');
+    }
     await ctx.close();
   }
 
@@ -153,6 +170,6 @@ async function newPlayer(page, url, band) {
   await browser.close();
   server.close();
   assert.deepStrictEqual(errors, []);
-  console.log('OK: keyboard-only Escape Room (digits, Backspace, Enter, arrows, machine cards), Cut & Share (up/down rows, left/right, typing, Enter) and Arrow Range (arrows aim, Enter shoots, number keys pick rings); hints on laptops, hidden on touch-only tablets until a key is pressed');
+  console.log('OK: keyboard-only Escape Room (digits, Backspace, Enter, arrows, machine cards), Cut & Share (up/down numbers, left/right, typing, Enter, table keys) and Arrow Range (arrows aim, Enter shoots, number keys pick rings); hints on laptops, hidden on touch-only tablets until a key is pressed');
   console.log('ERRORS: none');
 })().catch((e) => { console.error('FAILED', e); process.exit(1); });

@@ -618,6 +618,8 @@ that it doesn't become a clicker game.
 Split pizzas, ropes, or maps fairly. Fractions and area intuition. Scale: halves/quarters (K-1) up to
 adding and comparing fractions with unlike denominators (4-5) and fraction of a fraction (6).
 
+**v2 (Dec 2026, after an adversarial review).** Built: the answer is a fraction (top and bottom number), then the same share as slices of pre-cut pizzas (equivalent fractions), and from 3rd grade (stars 2-3) puzzles 2 and 4 of a round are "which table gets more pizza each" (same top or bottom number in 3rd grade; unlike bottom numbers, equal shares and fractions over 1 from 4th). The free "cut into any number" control is gone because it had a one-rule shortcut. Still open: slices travelling to the plates, adding fractions (two pizzas of different sizes combined), ropes and maps as other things to share.
+
 ## Cross-cutting features (not games)
 
 - **Creature/block collection:** now part of the RPG plan above. Items appear because a pattern or puzzle was

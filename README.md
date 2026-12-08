@@ -48,7 +48,7 @@ creatures already earned are kept.
   then every monster attacks. A grown-up can start Creature Quest over from its home screen ("For grown-ups"). Friends have special powers (hit all, shield, heal, stun, hints...). Five encounters per adventure, including a boss whose big attack a
   Balance puzzle cancels, and two cages: win to free a friend. XP, levels, and a team of up to 3.
 - **Sort & Rule**: a gate has a secret rule; test numbers, spot the pattern, then pick the rule (fewer tests = more stars)
-- **Cut & Share**: cut pizzas into equal slices so every friend gets a fair share (fewest cuts is computed exactly)
+- **Cut & Share**: share pizza fairly. You work out what fraction of a pizza each friend gets, then how many slices that is once the pizzas are cut (equivalent fractions), and from 3rd grade some puzzles ask which of two tables gets more pizza each. A wrong try checks your number against the pizza that is really there
 - One setup screen per game: pick grade and challenge in plain language, then Play
 - Four visual skins (Block World, Creatures, Fantasy, Cute), "calm" mode with no glitches
 
@@ -63,7 +63,8 @@ the live site (what must be public is, and `.git`, workflows, docs, tests and Fi
 ```
 node tests/engine.test.js    # verifies every Munchers rule at every band/star level, and the grade 3 and 4 extra rules (fractions, tens-times, sums within 1000, tenths)
 node tests/puzzles.test.js   # verifies Balance solutions are unique and Machine par is optimal
-node tests/newgames.test.js  # Sort & Rule has one fitting rule; Cut & Share par is minimal; Balance worked steps
+node tests/newgames.test.js  # Sort & Rule has one fitting rule; Cut & Share fraction/slices/compare answers are exactly right; Balance worked steps
+node tests/cutshare.test.js  # Cut & Share design: fractions never whole, no obvious compare winner, compare puzzles 2 and 4 of a round, star rule
 node tests/shop.test.js      # verifies Lemonade Stand jobs have one right answer in every band
 node tests/rpg.test.js       # verifies Quest: every ally effect, the round-based turn order, enemy retaliation, starting over, rescues, and that perfect play always wins while ignoring the math loses
 node tests/escape.test.js     # verifies every Escape Room lock has one right answer in every band
@@ -72,7 +73,7 @@ node tests/archery.test.js    # verifies every Arrow Range note equals its targe
 node tests/grades.test.js     # verifies the grade labels, the old-band mapping and the on-grade / stretch pick
 node tests/standards.test.js  # verifies the standards labels shown in the grown-ups view (every skill labeled or knowingly left out)
 node tests/browser/layout.browser.js     # (Playwright) side-by-side layouts on iPad and laptop, stacked on a phone, nothing overflows sideways
-node tests/browser/keyboard.browser.js   # (Playwright) keyboard-only Escape Room, Cut & Share and Arrow Range, and the keyboard hints
+node tests/browser/keyboard.browser.js   # (Playwright) keyboard-only Escape Room, Cut & Share (numbers, table keys) and Arrow Range, and the keyboard hints
 node tests/browser/grades.browser.js     # (Playwright) the grade is chosen at creation, asked once for old profiles, changed on the settings page
 node tests/browser/levels.browser.js     # (Playwright) the grade is the only difficulty setting: every game follows it, old per-game overrides are ignored, no pickers
 node tests/browser/bonus.browser.js      # (Playwright) every graded game starts on a forced bonus item without errors, at grades 0, 3, 6, 7 and 8
@@ -87,7 +88,7 @@ node tests/browser/save-migration.browser.js # optional, needs Playwright: v1 mi
 node tests/browser/quest.browser.js          # optional, needs Playwright: plays whole Creature Quest adventures through the real buttons
 node tests/browser/map.browser.js            # optional, needs Playwright: plays a whole Creature Quest world-map region (story, groups, rescue, boss, next region)
 node tests/browser/spacing.browser.js        # optional, needs Playwright: every back button has breathing room above the content below it (any new screen is checked automatically)
-node tests/browser/newgames.browser.js    # optional, needs Playwright: plays Sort & Rule and Cut & Share (win and lose); art loads, sound button covers nothing, win text is honest
+node tests/browser/newgames.browser.js    # optional, needs Playwright: plays Sort & Rule and Cut & Share (fraction, slices, which table, lose); art loads, sound button covers nothing, win text is honest
 ```
 Code layout: `js/engine.js` (rules/generators, no DOM), `js/save.js` (save format, migration and merge, no DOM), `js/sync.js` (cloud sync core) and `js/sync-ui.js` (its screens), `js/firebase-backend.js` (the Firebase REST adapter, no SDK), `js/storage.js`, `js/game.js`
 (Munchers), `js/balance.js`, `js/machine.js`, `js/puzzles.js` (their logic, no DOM), `js/tdlogic.js` and `js/td.js` (Number Defense logic and screen), `js/shop.js` (Lemonade Stand jobs, no DOM), `js/lemonade.js` (its screens), `js/sortrule.js` + `js/sort.js` (Sort & Rule), `js/cutshare.js` + `js/share.js` (Cut & Share), `js/rpg.js` (Quest battle logic and balance numbers, no DOM), `js/quest.js` (Quest screens), `js/elogic.js` and `js/escape.js` (Escape Room logic and screen), `js/art.js` and `js/worldmap.js` (Quest art manifest and world map), `js/sfx.js` (all sound), `js/ui.js` (shared toast/panel), `js/layout.js` and `css/wide.css` (side-by-side layouts on wide screens), `js/keys.js` (keyboard controls and hints), `manifest.webmanifest` + `assets/icons/` (home-screen icon, built by `tools/make_icon.js`), `js/app.js` (portal), `css/style.css`, `css/motion.css` (per-game motion), `css/escape.css`.

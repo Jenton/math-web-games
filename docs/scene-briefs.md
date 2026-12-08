@@ -13,13 +13,13 @@ One brief per game, in the five-line shape `docs/new-game-checklist.md` asks for
 4. **Feedback.** Right rule: medal and stars. Wrong rule: the hint names a number to test, or shows the arithmetic that contradicts the guess. Lose: the rule is revealed.
 5. **Math is the mechanic.** Could a kid play well without the math? No: every test is a clue, and a guess is explained from the player's own tests.
 
-## Cut & Share: the pizza party
-1. **The place.** A wooden table with the pizzas above it and the friends (Kenney animals) sitting at it, each with a plate. Art: Animal Pack animals, the hand-drawn SVG pizza.
-2. **Things that move.** Pizza slices, and each friend's plate. *Today the plates redraw to show one friend's share as you choose; the slices do not travel yet.*
-3. **The path.** On "Share it!" the slices go from the pizzas to the plates, one friend at a time, so you see whether everyone is served.
-4. **Feedback.** A plate always shows one friend's current share (S of c slices), never the totals. After sharing, the panel shows the arithmetic: slices used or missing.
-   The win text is honest about stars: the fewest-cuts message no longer asks for fewer cuts when the cuts were already the fewest.
-5. **Math is the mechanic.** Could a kid play well without the math? No: the plates show the fraction one friend gets, and fairness depends on the numbers.
+## Cut & Share: the pizza party (v2, Dec 2026: fraction answers and "which table")
+Why it changed: an adversarial review found that "cut into as many slices as friends, give each friend as many slices as pizzas" solved every puzzle (full stars about 70% of the time at 4th grade), the fraction was only shown after winning, and stars rewarded fewest cuts (a least-common-multiple skill) rather than fractions.
+1. **The place.** A wooden table with the pizzas above it and the friends (Kenney animals) sitting at it, each with a plate. Art: Animal Pack animals, the hand-drawn SVG pizza. For a "which table" puzzle the screen shows two tables side by side, each with its pizzas and its friends.
+2. **Things that move.** Each friend's plate redraws as you choose (empty until you choose). When the fraction is right the whole pizzas are cut into slices. *Not built yet: slices travelling from the pizzas to the plates.*
+3. **The path.** Step 1: say what fraction of a pizza each friend gets (a top and a bottom number). Step 2: the pizzas are cut for you into a number of slices that is a multiple of the bottom number, so say how many slices each friend gets. That makes the player see 3/4 = 6/8. There is no free "cut into any number" control. "Which table" puzzles are puzzles 2 and 4 of a round from 3rd grade (stars 2-3) up, and need P1/F1 against P2/F2.
+4. **Feedback.** Right: the fractions that are equal (3/4 of a pizza is 6/8). Wrong fraction: the player's own number checked against the pizza ("4 friends x 3/8 = 1 1/2 pizzas, there are 3, so some is left over"), never the answer. Wrong slices: slices made, slices used, left over or missing. Wrong table: the first hint shows both shares and says "now compare"; the last shows both over the same bottom number. Stars lose one per wrong try and one for a right fraction that is not in simplest form; the win text says exactly why a star was lost.
+5. **Math is the mechanic.** Could a kid play well without the math? No: the answer is a fraction the player must produce; the control starts empty and the check button is disabled until the player has chosen; "which table" pairs are never ones where one table has more pizza and fewer friends; tests (`tests/cutshare.test.js`) check this.
 
 ## Arrow Range: the misty archery field (planned, not built; logic is in `js/archerylogic.js`)
 Side view, per the owner (12 Nov 2026). Art chosen: smooth vector (item 5; the search results are under "Art" in `docs/game-ideas.md`).

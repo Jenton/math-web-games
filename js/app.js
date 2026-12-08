@@ -82,8 +82,8 @@
     },
     share: {
       name: 'Cut & Share', ico: '🍕', extras: false, graded: true, mod: () => Share,
-      how: ['Some friends want <b>fair shares</b> of pizza.', '<b>Choose how many slices</b> to cut each pizza into, and how many slices <b>each friend</b> gets.', 'Use every slice and keep it fair. <b>Fewer cuts</b> earn more stars. You get <b>3 tries</b>.'],
-      band: { 'K-1': 'Halves, thirds and quarters of one or two pizzas.', '2-3': 'A few pizzas shared among up to 8 friends.', '4-5': 'More pizzas and more friends, including more than one pizza each.', '6': 'Share part of a pizza, like 3/4 of a pizza among 3 friends.' },
+      how: ['Some friends want <b>fair shares</b> of pizza.', 'Work out <b>what fraction of a pizza</b> each friend gets, then <b>how many slices</b> that is when the pizzas are cut.', 'From 3rd grade, some puzzles ask <b>which table</b> gets more pizza each. A wrong try shows why. You get a few tries.'],
+      band: { 'K-1': 'Halves, thirds and quarters: share 1 or 2 pizzas among a few friends.', '2-3': 'A few pizzas shared among up to 8 friends, and which table gets more.', '4-5': 'More pizzas and friends, fractions bigger than one, and comparing shares with different bottom numbers.', '6': 'Share part of a pizza, like 3/4 of a pizza among 3 friends, and compare shares.' },
       stars: [['★ Easier', 'Fewer friends, smaller numbers.'], ['★★ Medium', 'More pizzas and friends.'], ['★★★ Harder', 'The biggest groups and trickiest splits.']],
       sample: (s) => MGC.makeShare(s.band, s.stars).text,
     },

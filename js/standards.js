@@ -21,7 +21,7 @@
     fractions: ['4.NF.A.1', '4.NF.A.2'],
     fractions3: ['3.NF.A.3'],
     armor: ['4.NF.A.1'],
-    share: ['3.NF.A.3'],
+    share: ['3.NF.A.1', '3.NF.A.3', '4.NF.A.1', '4.NF.A.2'],
     exponents: ['5.NBT.A.2', '6.EE.A.1'],
     tens: ['3.NBT.A.3'],
     sums1000: ['3.NBT.A.2'],
