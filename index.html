@@ -518,26 +518,42 @@
         <span id="shTries" class="pill"></span>
       </div>
       <h2 id="shTitle" class="rule-title"></h2>
-      <p class="rule-hint">Cut every pizza into equal slices, then decide how many slices each friend gets. Every slice must be used and everyone must get the same. Fewer cuts earn more stars.</p>
+      <p id="shQ" class="rule-hint"></p>
       <div id="shPizzas" class="pizzas"></div>
       <div id="shFriends" class="friends" aria-hidden="true"></div>
       <div class="share-set">
-        <span class="s-label">Cut each pizza into</span>
-        <div id="cutRow" class="guess">
-          <button id="cutMinus" class="btn ghost big" type="button" aria-label="fewer slices">&minus;</button>
-          <div id="cutVal" class="gval"></div>
-          <button id="cutPlus" class="btn ghost big" type="button" aria-label="more slices">+</button>
+        <div id="shFrac">
+          <div id="fracBig" class="fracbig" aria-hidden="true"><span id="fbN"></span><i></i><span id="fbD"></span></div>
+          <span class="s-label">Top number: slices each friend gets</span>
+          <div id="nRow" class="guess">
+            <button id="nMinus" class="btn ghost big" type="button" aria-label="smaller top number">&minus;</button>
+            <div id="nVal" class="gval"></div>
+            <button id="nPlus" class="btn ghost big" type="button" aria-label="bigger top number">+</button>
+          </div>
+          <span class="s-label">Bottom number: equal slices in one whole pizza</span>
+          <div id="dRow" class="guess">
+            <button id="dMinus" class="btn ghost big" type="button" aria-label="smaller bottom number">&minus;</button>
+            <div id="dVal" class="gval"></div>
+            <button id="dPlus" class="btn ghost big" type="button" aria-label="bigger bottom number">+</button>
+          </div>
         </div>
-        <span class="s-label">Each friend gets</span>
-        <div id="eachRow" class="guess">
-          <button id="eachMinus" class="btn ghost big" type="button" aria-label="fewer slices each">&minus;</button>
-          <div id="eachVal" class="gval"></div>
-          <button id="eachPlus" class="btn ghost big" type="button" aria-label="more slices each">+</button>
+        <div id="shSlices" hidden>
+          <span class="s-label">Each friend gets</span>
+          <div id="eachRow" class="guess">
+            <button id="eachMinus" class="btn ghost big" type="button" aria-label="fewer slices each">&minus;</button>
+            <div id="eachVal" class="gval"></div>
+            <button id="eachPlus" class="btn ghost big" type="button" aria-label="more slices each">+</button>
+          </div>
+        </div>
+        <div id="shPick" class="row center" hidden>
+          <button class="btn big" type="button" data-pick="A">Table A</button>
+          <button class="btn big" type="button" data-pick="B">Table B</button>
+          <button class="btn ghost big" type="button" data-pick="same">The same</button>
         </div>
       </div>
       <div class="controls">
-        <button id="shGo" class="btn big" type="button">Share it!</button>
-        <p class="note">Work it out first. The totals only show after you share, and you get 3 tries.</p>
+        <button id="shGo" class="btn big" type="button">Check my fraction</button>
+        <p class="note">Work it out first. The sums only show after you answer. You get a few tries, and a wrong try shows why.</p>
       </div>
     </section>
 

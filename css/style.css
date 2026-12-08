@@ -354,6 +354,16 @@ h1 { font-size: 1.7rem; } h2 { font-size: 1rem; }
 .plate { position: relative; display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; margin-top: -10px; border-radius: 50%; background: #fff; border: 3px solid #dcdcdc; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
 .plate .plus { position: absolute; right: -2px; top: -4px; font-weight: 800; font-size: .8rem; line-height: 1; color: #fff; background: var(--accent); border-radius: 999px; padding: 1px 4px; }
 .share-set { max-width: 420px; margin: 0 auto; text-align: center; }
+/* Cut & Share v2: the fraction being built, and the two tables of a "which gets more" puzzle */
+.fracbig { display: inline-flex; flex-direction: column; align-items: center; min-width: 56px; margin: 4px 0 8px; font-size: 2.2rem; font-weight: 800; line-height: 1.05; }
+.fracbig i { display: block; align-self: stretch; height: 4px; margin: 3px 0; border-radius: 2px; background: currentColor; }
+.cmp-tables { display: flex; gap: 8px; width: 100%; max-width: 420px; margin: 0 auto; }
+.cmp-table { flex: 1; min-width: 0; padding: 8px 6px; text-align: center; background: linear-gradient(#c68642, #a8693a); border: 3px solid #8a5a2b; border-radius: 12px; color: #fff; }
+.cmp-table h3 { margin: 0 0 4px; font-size: 1rem; }
+.cmp-pizzas, .cmp-friends { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin: 4px 0; }
+.cmp-friends img { width: 26px; height: 26px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+.cmp-table .note { margin: 2px 0 0; color: #fff; }
+#shPick { gap: 8px; margin-top: 6px; }
 
 /* ---- Creature Quest ---- */
 .q-level { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 4px; }

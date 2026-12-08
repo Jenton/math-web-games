@@ -31,26 +31,45 @@ for (const band of MG.BANDS) {
         assert.ok(msg.length > 10 && !/undefined|NaN/.test(msg), msg);
       });
 
-      // ---- Cut & Share: par is minimal and valid; wrong answers are really wrong ----
+      // ---- Cut & Share: the fraction is the answer, the cut is given, wrong answers are really wrong ----
       const c = C.makeShare(band, stars);
-      assert.ok(c.par >= 2 && c.par <= 12);
-      const e = C.eachGets(c);
-      const total = (c.P * c.par) / c.Q;
-      assert.ok(C.checkShare(c, c.par, total / c.F).ok, 'par must work: ' + c.text);
-      for (let k = 1; k < c.par; k++) {
-        for (let sl = 1; sl <= 40; sl++) assert.ok(!C.checkShare(c, k, sl).ok, `smaller cut works: ${c.text} c=${k}`);
-      }
-      for (let k = 1; k <= C.MAX_CUTS; k++) {
-        for (let sl = 1; sl <= 40; sl++) {
-          const r = C.checkShare(c, k, sl);
+      assert.ok(c.d >= C.MIN_D && c.d <= C.MAX_D, 'bottom number in range: ' + c.text);
+      assert.strictEqual(c.c % c.d, 0, 'the pre-cut slices are a multiple of the bottom number');
+      assert.ok(c.c > c.d && c.c <= C.MAX_CUTS, 'cut into more slices than the bottom number, so there is an equivalent fraction to find');
+      assert.strictEqual(c.s * c.d, c.c * c.n, 's/c equals n/d');
+      for (let nn = 1; nn <= C.MAX_N; nn++) {
+        for (let dd = C.MIN_D; dd <= C.MAX_CUTS; dd++) {
+          const r = C.checkFraction(c, nn, dd);
           assert.ok(!/NaN|undefined/.test(r.msg), r.msg);
-          // ok exactly when each friend gets the true share s/k = n/d
-          assert.strictEqual(r.ok, sl * e.d === k * e.n, `ok mismatch ${c.text} c=${k} s=${sl}`);
+          // right exactly when the player's fraction is worth the same as P/(Q*F)
+          assert.strictEqual(r.ok, nn * c.Q * c.F === dd * c.P, `fraction ok mismatch ${c.text} ${nn}/${dd}`);
+          if (r.ok) assert.strictEqual(r.simplest, nn === c.n && dd === c.d, 'simplest only for the reduced form');
+          if (!r.ok) assert.ok(!/gets? (\d+\/\d+|a )/.test(r.msg), 'a wrong try must not hand over the answer: ' + r.msg);
         }
       }
+      for (let sl = 1; sl <= 40; sl++) {
+        const r = C.checkSlices(c, sl);
+        assert.ok(!/NaN|undefined/.test(r.msg), r.msg);
+        assert.strictEqual(r.ok, sl === c.s, `slices ok mismatch ${c.text} c=${c.c} s=${sl}`);
+      }
+      // the shortcut that used to solve every puzzle (cut into as many slices as friends, give each friend as many slices as pizzas) is no longer a way in:
+      // the fraction asked for is P/F of a pizza, and "F slices per pizza" is not an answer anyone can type in.
       assert.ok(!/NaN|undefined/.test(C.solution(c)));
+      // compare puzzles: the answer matches the cross-multiplication, and the explanation never contains NaN
+      if (C.hasCompare(band, stars)) {
+        const k = C.makeCompare(band, stars);
+        const cross = k.A.P * k.B.F - k.B.P * k.A.F;
+        assert.strictEqual(k.answer, cross > 0 ? 'A' : cross < 0 ? 'B' : 'same');
+        if (band === '2-3') assert.notStrictEqual(k.answer, 'same', 'no equal tables in grade 3');
+        ['A', 'B', 'same'].forEach((pick) => {
+          const r = C.checkCompare(k, pick);
+          assert.strictEqual(r.ok, pick === k.answer);
+          assert.ok(!/NaN|undefined/.test(r.msg), r.msg);
+        });
+        assert.ok(!/more than|less than|gets more/.test(C.compareHint(k)), 'the first hint must not give the verdict');
+      }
       n++;
     }
   }
 }
-console.log('OK: ' + n + ' rounds of Balance steps, Sort & Rule (one fitting rule) and Cut & Share (par minimal) verified.');
+console.log('OK: ' + n + ' rounds of Balance steps, Sort & Rule (one fitting rule) and Cut & Share (the fraction answer, the pre-cut slices, the table comparison) verified.');

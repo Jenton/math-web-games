@@ -19,7 +19,8 @@ const { serve } = require('../helpers/static-server.js');
   await page.click('#npForm button[type=submit]');
   await page.evaluate(() => {
     const s = MGR.makeSort; MGR.makeSort = (...a) => (window.__sort = s(...a));
-    const c = MGC.makeShare; MGC.makeShare = (...a) => (window.__share = c(...a));
+    const mk = MGC.makePuzzle; // remember the puzzle on screen; puzzle 2 is forced to be a "which table" one so that kind is always played
+    MGC.makePuzzle = (b, st, n) => (window.__share = n === 2 ? MGC.makeCompare('4-5', 2) : mk(b, st, n));
   });
 
   const screenChecks = async (label) => {
@@ -91,55 +92,88 @@ const { serve } = require('../helpers/static-server.js');
   await page.click('[data-game=share]');
   await page.click('#playNow');
   const sc = await screenChecks('share idle');
-  const F = await page.evaluate(() => window.__share.F);
-  assert.strictEqual(await page.locator('#shFriends .friend').count(), F, 'one friend (an animal) per friend in the puzzle');
-  assert.strictEqual(await page.locator('#shFriends .plate svg').count(), F, 'every friend has a plate showing their share');
-  assert.ok(sc.imgs >= F, 'the friends are art, not emoji');
-  const before = await page.locator('#shFriends .plate').first().innerHTML();
-  await page.click('#cutPlus'); await page.click('#cutPlus'); await page.click('#eachPlus');
-  assert.notStrictEqual(await page.locator('#shFriends .plate').first().innerHTML(), before, 'the plates change as you choose');
+  const P1 = await page.evaluate(() => window.__share);
+  assert.strictEqual(P1.kind, 'share', 'the first puzzle is a share puzzle');
+  assert.strictEqual(await page.locator('#shFriends .friend').count(), P1.F, 'one friend (an animal) per friend in the puzzle');
+  assert.ok(sc.imgs >= P1.F, 'the friends are art, not emoji');
+  assert.strictEqual(await page.locator('#shFriends .plate svg').count(), 0, 'plates are empty until the player chooses something');
+  assert.ok(await page.isDisabled('#shGo'), 'the check button waits until the player has chosen (a starting value is never a free answer)');
+  assert.ok(await page.isVisible('#shFrac') && !(await page.isVisible('#shPick')), 'step 1 asks for the fraction');
+  const before = await page.locator('#shFriends').innerHTML();
+  await page.click('#nPlus'); await page.click('#dPlus');
+  assert.strictEqual(await page.locator('#shFriends .plate svg').count(), P1.F, 'every friend has a plate showing the fraction chosen');
+  assert.notStrictEqual(await page.locator('#shFriends').innerHTML(), before, 'the plates change as you choose');
   await screenChecks('share mid');
-  const sol = await page.evaluate(() => {
-    const p = window.__share;
-    const all = [];
-    for (let c = 1; c <= MGC.MAX_CUTS; c++) for (let s = 1; s <= MGC.MAX_CUTS; s++) if (MGC.checkShare(p, c, s).ok) all.push([c, s]);
-    return { all, par: p.par };
-  });
-  // one wrong try first (3 cuts / 1 each is wrong unless it is the solution), then the minimum cuts: the lost star must be explained honestly
-  const best = sol.all.find(([c]) => c === sol.par);
-  assert.ok(best, 'there is a solution at the minimum number of cuts');
-  const setTo = async (c, s) => {
-    for (let i = 0; i < 12; i++) { if (+(await page.textContent('#cutVal')).split(' ')[0] > c) await page.click('#cutMinus'); }
-    for (let i = 0; i < 12; i++) { if (+(await page.textContent('#cutVal')).split(' ')[0] < c) await page.click('#cutPlus'); }
-    for (let i = 0; i < 12; i++) { if (+(await page.textContent('#eachVal')).split(' ')[0] > s) await page.click('#eachMinus'); }
-    for (let i = 0; i < 12; i++) { if (+(await page.textContent('#eachVal')).split(' ')[0] < s) await page.click('#eachPlus'); }
+  const setNum = async (valId, minus, plus, v) => {
+    for (let i = 0; i < 30; i++) { const cur = +(await page.textContent(valId)).split(' ')[0]; if (cur > v) await page.click(minus); else if (cur < v) await page.click(plus); else break; }
   };
-  const wrongPair = [[1, 1], [2, 1], [1, 2], [3, 2]].find(([c, s]) => !sol.all.some(([a, b]) => a === c && b === s));
-  await setTo(wrongPair[0], wrongPair[1]);
+  const setFrac = async (n, d) => {
+    await setNum('#nVal', '#nMinus', '#nPlus', n); await setNum('#dVal', '#dMinus', '#dPlus', d);
+    if (await page.isDisabled('#shGo')) { await page.click('#nPlus'); await page.click('#nMinus'); } // 1/2 is where the controls start: choosing it still takes a touch
+  };
+  const wrongFrac = await page.evaluate(() => { const p = window.__share; return [[1, 2], [1, 3], [2, 3], [3, 4]].find(([n, d]) => !MGC.checkFraction(p, n, d).ok); });
+  await setFrac(wrongFrac[0], wrongFrac[1]);
   await page.click('#shGo');
-  assert.match(await page.textContent('#panelTitle'), /Not fair yet/);
+  assert.match(await page.textContent('#panelTitle'), /Not quite/);
   assert.ok(await page.isVisible('#panelIcon'), 'the wrong-try panel has an icon');
+  const wrongText = await page.textContent('#panelText');
+  assert.ok(!new RegExp('each friend gets ' + P1.n + '/' + P1.d, 'i').test(wrongText), 'a wrong try must not give the answer away: ' + wrongText);
   await page.click('#panelBtn');
-  await setTo(best[0], best[1]);
+  // an equivalent but not simplest fraction is right but costs a star
+  await setFrac(P1.n, P1.d);
+  await page.click('#shGo');
+  assert.match(await page.textContent('#panelTitle'), /That is the amount/);
+  await page.click('#panelBtn');
+  assert.ok(await page.isVisible('#shSlices') && !(await page.isVisible('#shFrac')), 'step 2 asks for slices once the fraction is right');
+  assert.match(await page.textContent('#shQ'), new RegExp('cut into ' + P1.c + ' equal slices'));
+  assert.ok(await page.isDisabled('#shGo'), 'step 2 also waits for a choice');
+  await page.click('#eachPlus');
+  assert.strictEqual(await page.locator('#shFriends .plate svg').count(), P1.F, 'plates now show slices of the cut pizza');
+  await setNum('#eachVal', '#eachMinus', '#eachPlus', P1.s);
   await page.click('#shGo');
   assert.match(await page.textContent('#panelTitle'), /Fair shares/);
   const win = await page.textContent('#panelText');
-  assert.ok(!/fewer cuts\?/.test(win), 'never ask for fewer cuts when the cuts were already the fewest: "' + win + '"');
-  assert.match(win, /fewest cuts possible/);
+  assert.ok(win.includes(P1.n + '/' + P1.d) && win.includes(P1.s + '/' + P1.c), 'the win shows the equivalent fractions: "' + win + '"');
+  assert.match(win, /A star was lost for 1 wrong try/, 'the lost star is explained honestly: "' + win + '"');
+  assert.match(await page.textContent('#panelTitle'), /⭐⭐(?!⭐)/, 'one wrong try leaves two stars');
   await screenChecks('share win panel');
   await page.click('#panelBtn');
-  // lose: three wrong tries
+
+  // puzzle 2 is a "which table gets more" puzzle
+  const P2 = await page.evaluate(() => window.__share);
+  assert.strictEqual(P2.kind, 'compare');
+  assert.strictEqual(await page.locator('.cmp-table').count(), 2, 'two tables are drawn');
+  assert.strictEqual(await page.locator('.cmp-table[data-table=A] .cmp-friends img').count(), P2.A.F, 'Table A has its friends');
+  assert.strictEqual(await page.locator('.cmp-table[data-table=B] .cmp-pizzas svg').count(), P2.B.P, 'Table B has its pizzas');
+  assert.ok(await page.isVisible('#shPick') && !(await page.isVisible('#shGo')) && !(await page.isVisible('#shFrac')), 'the picker replaces the number steppers');
+  await screenChecks('share compare');
+  const badPick = ['A', 'B', 'same'].find((x) => x !== P2.answer);
+  await page.click('#shPick [data-pick=' + badPick + ']');
+  assert.match(await page.textContent('#panelTitle'), /Not quite/);
+  const hint = await page.textContent('#panelText');
+  assert.ok(/Table A:/.test(hint) && /Table B:/.test(hint) && !/gets more|is more|is less/.test(hint), 'the first hint shows both shares but not the verdict: "' + hint + '"');
+  await page.click('#panelBtn');
+  await page.click('#shPick [data-pick=' + P2.answer + ']');
+  assert.match(await page.textContent('#panelTitle'), /Fair shares/);
+  assert.match(await page.textContent('#panelText'), /\d+\/\d+/, 'the win shows the fractions compared');
+  await page.click('#panelBtn');
+
+  // puzzle 3: lose with three wrong fractions
+  const P3 = await page.evaluate(() => window.__share);
+  assert.strictEqual(P3.kind, 'share');
   for (let k = 0; k < 3; k++) {
-    await setTo(wrongPair[0], wrongPair[1]);
+    const w = await page.evaluate(() => { const p = window.__share; return [[1, 2], [1, 3], [2, 3], [3, 4]].find(([n, d]) => !MGC.checkFraction(p, n, d).ok); });
+    await setFrac(w[0], w[1]);
     await page.click('#shGo');
     if (k < 2) await page.click('#panelBtn');
   }
   assert.match(await page.textContent('#panelTitle'), /Out of tries/);
+  assert.ok(/÷/.test(await page.textContent('#panelText')), 'the out-of-tries panel shows the working');
 
   await browser.close();
   server.close();
   assert.deepStrictEqual(missing, [], 'images that returned an error: ' + missing.join(', '));
   assert.deepStrictEqual(errors, [], 'page errors: ' + errors.join(' | '));
-  console.log('OK: Sort & Rule and Cut & Share played through (win and lose) at 375px: art loads, the gate and plates react, the sound button covers nothing, and the win text is honest.');
+  console.log('OK: Sort & Rule and Cut & Share (fraction, slices, which-table, lose) played through at 375px: art loads, the gate and plates react, the sound button covers nothing, and the win text is honest.');
   console.log('ERRORS: none');
 })().catch((e) => { console.error('FAILED', e.message); process.exit(1); });
