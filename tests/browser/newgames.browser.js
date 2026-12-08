@@ -107,7 +107,10 @@ const { serve } = require('../helpers/static-server.js');
   const setNum = async (valId, minus, plus, v) => {
     for (let i = 0; i < 30; i++) { const cur = +(await page.textContent(valId)).split(' ')[0]; if (cur > v) await page.click(minus); else if (cur < v) await page.click(plus); else break; }
   };
-  const setFrac = async (n, d) => { await setNum('#nVal', '#nMinus', '#nPlus', n); await setNum('#dVal', '#dMinus', '#dPlus', d); };
+  const setFrac = async (n, d) => {
+    await setNum('#nVal', '#nMinus', '#nPlus', n); await setNum('#dVal', '#dMinus', '#dPlus', d);
+    if (await page.isDisabled('#shGo')) { await page.click('#nPlus'); await page.click('#nMinus'); } // 1/2 is where the controls start: choosing it still takes a touch
+  };
   const wrongFrac = await page.evaluate(() => { const p = window.__share; return [[1, 2], [1, 3], [2, 3], [3, 4]].find(([n, d]) => !MGC.checkFraction(p, n, d).ok); });
   await setFrac(wrongFrac[0], wrongFrac[1]);
   await page.click('#shGo');
