@@ -573,12 +573,17 @@
         <button id="spModes" class="btn ghost small" type="button" hidden>&larr; Modes</button>
       </div>
       <div id="spArena" class="sp-arena">
+        <div class="sp-sky" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i></div>
         <div id="spHud" class="sp-hud" hidden></div>
         <div class="sp-stage">
-          <div id="spTiles" class="sp-tiles"></div>
-          <div id="spF0" class="sp-fighter f0"></div>
-          <div id="spF1" class="sp-fighter f1"></div>
-          <div id="spFx" class="sp-fx"></div>
+          <div id="spShake" class="sp-shake">
+            <div id="spCam" class="sp-cam">
+              <div id="spTiles" class="sp-tiles"></div>
+              <div id="spF0" class="sp-fighter f0"></div>
+              <div id="spF1" class="sp-fighter f1"></div>
+              <div id="spFx" class="sp-fx"></div>
+            </div>
+          </div>
         </div>
       </div>
       <p id="spSay" class="sp-say" role="status" aria-live="polite" hidden></p>
@@ -713,6 +718,7 @@
   <script src="js/cutshare.js"></script>
   <script src="js/share.js"></script>
   <script src="js/spiritlogic.js"></script>
+  <script src="js/spiritfx.js"></script>
   <script src="js/spirit.js"></script>
   <script src="js/quest.js"></script>
   <script src="js/app.js"></script>

@@ -247,6 +247,11 @@ fade in, waddle as they march, and the castle squashes when one leaks. Placing a
 shakes on "not enough gold"; placed towers idle-bob during planning (and stop while the wave runs); a win ends with a small confetti burst. All timings
 derive from `--tick` (set per step by `js/td.js`), so **Fast** mode shortens every effect and nothing outlasts its tick. CSS in `css/motion.css`.
 
+**Spirit Duel (done):** `js/spiritfx.js` draws each beat in the order the rules resolve: hop (stretch, squash, dust), wind-up (480 ms, the element gathers), strike (flame stream,
+stone from the ground, bubble shield, wind dash with after-images), hit pause (90 ms, 140 ms for a two-spark hit), then knockback, bits and a light shake (3 or 5 px). A camera layer
+(`#spCam`) leans in for the action and backs out for falls. A fall tumbles behind the clouds and pops up sitting on one; out of sparks sits down dizzy; the winner hops. All
+transforms and opacity, drawn with `element.animate`, never waited on; final states are plain classes, so with Reduce motion the scene just steps from state to state.
+
 Not yet done: Creature Quest (another stream owns its art). Balance is blocked on the rework
 stream (see `docs/work-streams.md`): its scale will tip only after lock-in, which changes what there is to animate.
 
