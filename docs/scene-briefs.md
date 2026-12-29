@@ -40,3 +40,12 @@ Side view, per the owner (12 Nov 2026). Art chosen: smooth vector (item 5; the s
 **Could a kid play well without the math?** No. The target is hidden, the ruler labels are sparse (the tests check that most targets sit on unlabeled ticks), the note is in a different form from the ruler
 (fractions on a decimal ruler, expressions, percents), a miss costs a star, and the scoring board has a single exact total that most ring combinations miss.
 
+
+## Spirit Duel: the cloud arena
+1. **The place.** A side view at 375 px: a bright sky with eight stone tiles in a row and a bank of clouds in front. Two animal spirits stand on the tiles (Kenney animals; the Boss Detective boss is drawn bigger). A small bar above the arena shows each side's name and five spark stars. Under the arena is one panel for everything else (modes, planning, clues, results).
+2. **Things that move.** Both spirits bob while idle. Hops slide them along the tiles, an attack lunges toward the other, a hit flashes and shakes. A number floats up when sparks are lost. From the third exchange the outer tiles turn orange and then drop away; a spirit bumped off floats down to the clouds.
+3. **The path.** Menu of four modes, then an opponent (computer or friend), then each exchange: plan 2-3 moves in secret (pass the phone with a cover screen between), watch both plans play out beat by beat, read the one-line result for each beat, next exchange. Puzzles: read the clues, build their plan, then pick a plan that beats it. Boss: plan, watch, after two exchanges you may name the boss's rule.
+4. **Feedback.** Every beat gets a plain sentence ("Flame puff beats Earth bump. 1 spark lost."). A wrong puzzle guess names the clue it breaks. A wrong boss rule names the exchange that disproves it. Right and wrong sounds are fixed (`js/sfx.js`).
+5. **Assets.** Kenney animals plus inline SVG move icons; all motion is CSS and respects Reduce motion.
+
+**Could a kid play well without the logic?** Classic and Clue Duel: partly (it is a guessing game, that is the point of a faithful mode). Puzzles: no, the clues are the only way to find the plan, and the generator checks the answer is unique. Boss: no, the boss's rule is hidden and every pair of rules is told apart by the tests.

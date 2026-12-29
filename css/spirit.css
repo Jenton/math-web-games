@@ -1,0 +1,111 @@
+/* Spirit Duel (js/spirit.js). Its own file: css/style.css is a conflict hotspot. All motion is gated like the other games (docs/animation-guide.md):
+   a media query plus the profile's "Reduce motion" setting. Nothing waits on an animation event. */
+#spirit { --c0: #2e9d4f; --c1: #2979c9; }
+#spirit .b0 { --c: var(--c0); }
+#spirit .b1 { --c: var(--c1); }
+#spirit .t0 { color: var(--c0); }
+#spirit .t1 { color: var(--c1); }
+
+/* ---- the arena: eight stones over the clouds ---- */
+.sp-arena { position: relative; max-width: 420px; margin: 6px auto 0; border-radius: 16px; overflow: hidden; border: 3px solid #8fc7e8; background: linear-gradient(#9fd7ff, #e6f6ff 75%); }
+.sp-hud { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px 0; font-size: .85rem; line-height: 1.15; }
+.sp-hud > div { display: flex; flex-direction: column; min-width: 0; }
+.sp-hud > .s1 { align-items: flex-end; text-align: right; }
+.sp-hud b { max-width: 42vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-hud .s0 b { color: var(--c0); } .sp-hud .s1 b { color: var(--c1); }
+.pips { display: inline-flex; gap: 2px; margin-top: 2px; }
+.pips i { width: 15px; height: 15px; background: #cfd8dc; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.pips i.on { background: #ffb300; }
+.sp-hud small { font-size: .8rem; letter-spacing: 2px; color: #b8860b; }
+.sp-stage { position: relative; height: 158px; }
+.sp-stage::after { content: ""; position: absolute; left: -6%; right: -6%; bottom: -10px; height: 46px; pointer-events: none; z-index: 3;
+  background: radial-gradient(circle at 8% 70%, #fff 0 20px, transparent 21px), radial-gradient(circle at 24% 55%, #fff 0 24px, transparent 25px), radial-gradient(circle at 42% 75%, #fff 0 22px, transparent 23px),
+    radial-gradient(circle at 60% 55%, #fff 0 25px, transparent 26px), radial-gradient(circle at 78% 72%, #fff 0 22px, transparent 23px), radial-gradient(circle at 94% 58%, #fff 0 22px, transparent 23px); }
+.sp-tiles { position: absolute; left: 0; right: 0; bottom: 30px; display: flex; height: 20px; z-index: 1; }
+.sp-tile { flex: 1; margin: 0 1px; background: linear-gradient(#e0d3b9, #b9a785); border: 2px solid #8d7b5b; border-radius: 6px 6px 3px 3px; }
+.sp-tile.crack { background: linear-gradient(#ffcc80, #ff9800); border-color: #e65100; }
+.sp-tile.gone { transform: translateY(70px); opacity: 0; }
+.sp-fighter { position: absolute; bottom: 46px; left: calc(var(--x, 0) * 12.5%); width: 12.5%; height: 66px; z-index: 2; }
+.sp-fighter img { position: absolute; bottom: 0; left: -25%; width: 150%; height: 64px; object-fit: contain; transform-origin: 50% 100%; pointer-events: none; }
+.sp-fighter.big img { left: -55%; width: 210%; height: 92px; }
+.sp-fighter.fall img { transform: translateY(70px) scale(.7); opacity: 0; }
+.sp-acts { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; white-space: nowrap; z-index: 4; }
+.sp-fighter.big .sp-acts { bottom: 128%; }
+.sp-act { display: inline-flex; align-items: center; background: #fff; border: 2px solid #b0bec5; border-radius: 12px; padding: 1px 4px; font-weight: 800; color: #607d8b; line-height: 1; }
+.sp-act svg { width: 22px; height: 22px; }
+.sp-act.q { letter-spacing: 3px; padding: 2px 6px; }
+.sp-fx { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.sp-float { position: absolute; left: calc(var(--x, 0) * 12.5% - 4%); bottom: 118px; font-weight: 900; color: #e53935; text-shadow: 0 1px 0 #fff, 0 0 4px #fff; }
+.mv-fire { color: #f4511e; } .mv-earth { color: #8d6e63; } .mv-water { color: #1e88e5; } .mv-wind { color: #26a69a; } .mv-hop, .mv-back { color: #7cb342; }
+.sp-act.fire { border-color: #f4511e; } .sp-act.earth { border-color: #8d6e63; } .sp-act.water { border-color: #1e88e5; } .sp-act.wind { border-color: #26a69a; } .sp-act.hop, .sp-act.back { border-color: #7cb342; }
+.sp-say { min-height: 1.4em; margin: 8px 0 0; text-align: center; font-weight: 700; }
+
+/* ---- the panel under the arena ---- */
+.sp-panel { max-width: 460px; margin: 8px auto 0; text-align: center; }
+.sp-panel h2 { margin: 6px 0; }
+.sp-panel .lead { font-size: 1.05rem; margin-bottom: 10px; }
+.sp-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.sp-mode, .sp-opp, .sp-rule { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px; background: var(--panel); border: 3px solid var(--line); border-radius: 14px; font: inherit; color: inherit; cursor: pointer; min-height: 88px; }
+.sp-mode .ico, .sp-opp .ico { font-size: 1.7rem; line-height: 1.1; }
+.sp-mode small, .sp-opp small { font-size: .78rem; opacity: .8; }
+.sp-mode:active, .sp-opp:active, .sp-rule:active { transform: scale(.98); }
+.sp-opps { display: grid; gap: 8px; margin: 8px 0; }
+.sp-opp { flex-direction: row; text-align: left; gap: 10px; min-height: 64px; }
+.sp-opp img { width: 44px; height: 44px; object-fit: contain; }
+.sp-opp b { flex: 0 0 auto; } .sp-opp small { flex: 1; }
+.sp-how { text-align: left; padding-left: 0; list-style: none; }
+.sp-how li { display: flex; gap: 8px; align-items: center; margin: 4px 0; font-size: .9rem; }
+.sp-how svg { flex: 0 0 24px; width: 24px; height: 24px; }
+.sp-st { margin: 4px 0; }
+.sp-note { margin: 4px 0; font-size: .95rem; }
+.sp-warn { margin: 4px 0; padding: 4px 8px; background: #fff3e0; border: 2px solid #ff9800; border-radius: 10px; font-weight: 700; font-size: .9rem; }
+.sp-slots { display: flex; justify-content: center; gap: 8px; margin: 6px 0; }
+.sp-slots button { flex: 1; max-width: 120px; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; border-radius: 12px; border: 3px dashed var(--line); background: transparent; font: inherit; font-weight: 800; color: inherit; font-size: .75rem; }
+.sp-slots button.b0, .sp-slots button.b1 { border-style: solid; border-color: var(--c); background: #fff; }
+.sp-slots svg { width: 26px; height: 26px; }
+.sp-moves { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
+.mv { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 6px 8px; min-height: 56px; text-align: left; border-radius: 12px; border: 3px solid var(--line); background: var(--panel); font: inherit; color: inherit; cursor: pointer; }
+.mv > span { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mv svg { width: 22px; height: 22px; flex: 0 0 22px; }
+.mv b { font-size: .92rem; } .mv em { font-size: .68rem; font-style: normal; background: #e0e0e0; border-radius: 999px; padding: 0 6px; }
+.mv small { font-size: .7rem; line-height: 1.15; opacity: .8; }
+.mv:disabled { opacity: .35; cursor: default; }
+.mv.off { opacity: .22; border-style: dashed; }
+.sp-beats { display: grid; gap: 6px; margin: 6px 0; }
+.sp-beats > div { display: flex; justify-content: center; gap: 4px; }
+.sp-beats span { display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 999px; background: #fff; border: 2px solid var(--c); font-size: .78rem; font-weight: 700; }
+.sp-beats svg { width: 18px; height: 18px; }
+.sp-clues { text-align: left; margin: 6px auto; max-width: 400px; padding-left: 1.5em; }
+.sp-clues li { margin: 4px 0; font-weight: 700; }
+.sp-hist { text-align: left; margin: 6px 0; padding: 6px 8px; background: var(--panel); border: 2px solid var(--line); border-radius: 12px; font-size: .82rem; }
+.sp-hist > div { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin: 2px 0; }
+.sp-hist svg { width: 18px; height: 18px; }
+.sp-rules { display: grid; gap: 8px; margin: 8px 0; }
+.sp-rule { min-height: 52px; font-weight: 700; text-align: left; align-items: flex-start; }
+#spirit .names { display: flex; gap: 8px; }
+#spirit .names label { flex: 1; display: flex; flex-direction: column; text-align: left; font-weight: 700; font-size: .85rem; }
+#spirit .names input { font: inherit; padding: 8px; border-radius: 10px; border: 2px solid var(--line); }
+#spirit .btn.go { background: var(--c, var(--accent)); border-color: var(--c, var(--accent)); color: #fff; margin-top: 6px; }
+#spirit .btn.go:disabled { opacity: .35; }
+#spirit .btn.ghost { color: var(--accent); }
+
+/* ---- motion ---- */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"]) .sp-fighter { transition: left .38s var(--ease-out); }
+  html:not([data-motion="reduced"]) .sp-fighter img { animation: sp-bob 2.6s ease-in-out infinite; transition: transform .7s var(--ease-in), opacity .7s var(--ease-in); }
+  html:not([data-motion="reduced"]) .sp-fighter.f1 img { animation-delay: -1.3s; }
+  html:not([data-motion="reduced"]) .sp-tile { transition: transform .7s var(--ease-in), opacity .7s var(--ease-in), background .3s; }
+  html:not([data-motion="reduced"]) .sp-fighter.f0.atk img { animation: sp-lunge-r .38s var(--ease-out); }
+  html:not([data-motion="reduced"]) .sp-fighter.f1.atk img { animation: sp-lunge-l .38s var(--ease-out); }
+  html:not([data-motion="reduced"]) .sp-fighter.hit img { animation: sp-hit .45s var(--ease-pop); }
+  html:not([data-motion="reduced"]) .sp-act { animation: sp-pop .25s var(--ease-pop); }
+  html:not([data-motion="reduced"]) .sp-float { animation: sp-rise 1s var(--ease-out) forwards; }
+  html:not([data-motion="reduced"]) .sp-tile.crack { animation: sp-wobble 1.2s ease-in-out infinite; }
+}
+@keyframes sp-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px) scale(1.02, .98); } }
+@keyframes sp-lunge-r { 0% { transform: translateX(0); } 45% { transform: translateX(34%) scale(1.1, .92); } 100% { transform: translateX(0); } }
+@keyframes sp-lunge-l { 0% { transform: translateX(0); } 45% { transform: translateX(-34%) scale(1.1, .92); } 100% { transform: translateX(0); } }
+@keyframes sp-hit { 0% { transform: translateX(0); filter: none; } 25% { transform: translateX(-6px) rotate(-6deg); filter: brightness(1.5); } 60% { transform: translateX(5px) rotate(4deg); } 100% { transform: none; filter: none; } }
+@keyframes sp-pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sp-rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-34px); opacity: 0; } }
+@keyframes sp-wobble { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-3deg) translateY(1px); } }

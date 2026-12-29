@@ -80,6 +80,13 @@
       stars: [['★ Easier', 'Simple one-part rules.'], ['★★ Medium', 'Trickier rules.'], ['★★★ Harder', 'The trickiest rules, some with two parts.']],
       sample: (s) => { const p = MGR.makeSort(s.band, s.stars); return 'The gate lets through… ' + p.rule.text; },
     },
+    spirit: {
+      name: 'Spirit Duel', ico: '🔮', extras: false, graded: true, mod: () => Spirit,
+      how: ['Four ways to play: <b>Classic Duel</b>, <b>Clue Duel</b>, <b>Duel Puzzles</b> and <b>Boss Detective</b>.', 'Each exchange you <b>secretly plan your moves</b>, then both plans play out at the same time. Flame beats earth, earth beats splash, and splash turns a flame back.', 'In puzzles and boss fights, <b>use the clues</b> to work out what the other side will do. Nobody gets hurt: you knock sparks loose, and a fighter who is bumped off floats down onto a cloud.'],
+      band: { 'K-1': 'Two-move plans, and the easiest clues and bosses.', '2-3': 'Three-move plans, clues about moves and what comes first, and bosses with simple rules.', '4-5': 'Clues about order and counting, and bosses that watch what you did last time.', '6': 'Clues like "if beat 1 is a hop, then beat 2 is an attack", and the trickiest bosses.' },
+      stars: [['★ Easier', 'More clues.'], ['★★ Medium', 'Just enough clues.'], ['★★★ Harder', 'The fewest clues.']],
+      sample: (s) => SPL.makePuzzle(s.band, s.stars).clueTexts[0],
+    },
     share: {
       name: 'Cut & Share', ico: '🍕', extras: false, graded: true, mod: () => Share,
       how: ['Some friends want <b>fair shares</b> of pizza.', 'Work out <b>what fraction of a pizza</b> each friend gets, then <b>how many slices</b> that is when the pizzas are cut.', 'From 3rd grade, some puzzles ask <b>which table</b> gets more pizza each. A wrong try shows why. You get a few tries.'],
@@ -95,7 +102,7 @@
   let chosenAvatar = AVATARS[0];
 
   function show(id) {
-    ['home', 'menu', 'settings', 'setup', 'game', 'balance', 'escape', 'runner', 'archery', 'td', 'machine', 'lemonade', 'sort', 'share', 'quest'].forEach((s) => ($('#' + s).hidden = s !== id));
+    ['home', 'menu', 'settings', 'setup', 'game', 'balance', 'escape', 'runner', 'archery', 'td', 'machine', 'lemonade', 'sort', 'share', 'spirit', 'quest'].forEach((s) => ($('#' + s).hidden = s !== id));
     window.scrollTo(0, 0);
   }
 
@@ -261,7 +268,7 @@
       const li = document.createElement('li');
       const st = Store.stat(current, k);
       const std = Standards.label(k);
-      li.textContent = (MG.SKILLS[k] || MGP.SKILLS[k] || RPG.SKILLS[k] || MGS.SKILLS[k] || MGR.SKILLS[k] || MGC.SKILLS[k] || ESC.SKILLS[k] || RUN.SKILLS[k] || ARCH.SKILLS[k] || k) + ': ' + st.right + ' right, ' + st.wrong + ' oops';
+      li.textContent = (MG.SKILLS[k] || MGP.SKILLS[k] || RPG.SKILLS[k] || MGS.SKILLS[k] || MGR.SKILLS[k] || MGC.SKILLS[k] || SPL.SKILLS[k] || ESC.SKILLS[k] || RUN.SKILLS[k] || ARCH.SKILLS[k] || k) + ': ' + st.right + ' right, ' + st.wrong + ' oops';
       if (std) { const sm = document.createElement('small'); sm.className = 'std'; sm.textContent = std; li.appendChild(document.createElement('br')); li.appendChild(sm); } // grown-ups view: CCSS codes the skill can practise
       stats.appendChild(li);
     });
@@ -329,7 +336,7 @@
     show('setup');
   }
 
-  const SCREEN_OF = { munchers: 'game', balance: 'balance', escape: 'escape', runner: 'runner', archery: 'archery', defense: 'td', machine: 'machine', lemonade: 'lemonade', sort: 'sort', share: 'share', quest: 'quest' };
+  const SCREEN_OF = { munchers: 'game', balance: 'balance', escape: 'escape', runner: 'runner', archery: 'archery', defense: 'td', machine: 'machine', lemonade: 'lemonade', sort: 'sort', share: 'share', spirit: 'spirit', quest: 'quest' };
   function playGame() {
     applyTheme(current);
     show(SCREEN_OF[currentGame]);

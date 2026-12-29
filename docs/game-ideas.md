@@ -75,6 +75,7 @@ Everything below is open. State of play: v2 rules, sprites in two themes, the wo
 - [x] Escape Room Locks, built as **Escape Room** (`js/elogic.js` lock logic + `tests/escape.test.js`, `js/escape.js` screen, `css/escape.css`): a Tiny Dungeon room with three chests, a walking hero, four lock kinds (pattern, code with arithmetic clues, scale, machine), hints, a door that opens. Ideas left: a story that spans several rooms, riddle/cipher locks, co-op (one reads clues, one enters).
 - [x] Lemonade Stand / Shop (first version: make change, stock up, set the price; ideas left: forecasts and weather, a stand that grows, unit pricing)
 - [x] Cut & Share: built (`js/cutshare.js`, `js/share.js`)
+- [~] Spirit Duel: built, awaiting the owner's playtest (`js/spiritlogic.js`, `js/spirit.js`). A kid-safe reworking of a friend's two-player rock-paper-scissors duel prototype, with the Classic Duel mode kept faithful to its rules and three logic modes added (Clue Duel, Duel Puzzles, Boss Detective). Logic and reading clues are the mechanic, not arithmetic.
 - [ ] Dungeon crawler, Potion lab, Map explorer, Co-op raid (see "Other mechanics worth keeping on the list")
 
 ### Portal and cross-cutting features
@@ -640,3 +641,11 @@ adding and comparing fractions with unlike denominators (4-5) and fraction of a 
 Playtest the existing games, especially Creature Quest, with both kids first. Then: grow the RPG (map,
 customization, Spellcraft enemies, more bosses), then Tower Defense, then Munchers
 two-player, then Number Line Runner or Sort & Rule depending on what the kids ask for.
+
+
+### Spirit Duel
+**Origin.** A friend's Claude built a two-player "knife fight" prototype (secret 3-move plans resolved together, best of three, shrinking ring). Spirit Duel keeps those rules (`tests/spirit.test.js` hashes 269,535 beats against the original to prove it) and replaces the theme with animal spirits and a cloud arena; nobody is hurt.
+**Why four modes (adversarial review).** A simultaneous-guess duel has no right answer (it is a mixed-strategy game, most exchanges draw), so on its own it is weak logic. Measured: a "they lack move X" clue adds only about +0.09 HP per exchange over simply playing a good fixed plan. So the duel stays as Classic Duel and Clue Duel (play, no right answer), and Duel Puzzles and Boss Detective carry the logic with answers that are right or wrong and explained.
+**Rule for the docs:** reasoning from clues can be the mechanic, as the math is in the other games; the same "could a kid play well without it?" test applies (puzzles: no, the clues are the only way to find the plan).
+**Computer opponents** (by band): Spark the Chick (bold), Mossy the Frog (careful), Professor Owl (tricky, half-random), Master Panda (smart; plays a one-exchange equilibrium mix, hard to exploit).
+**Not built:** online play, a timer, a tournament ladder, a 3D arena (the prototype used three.js; dropped for 2D DOM/CSS).

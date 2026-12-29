@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/escape.css">
   <link rel="stylesheet" href="css/runner.css">
   <link rel="stylesheet" href="css/archery.css">
+  <link rel="stylesheet" href="css/spirit.css">
   <link rel="stylesheet" href="css/wide.css">
 </head>
 <body data-theme="block">
@@ -123,6 +124,12 @@
           <span class="g-ico">&#127829;</span>
           <span class="g-name">Cut &amp; Share</span>
           <span class="g-desc">Cut the pizza so every friend gets a fair share.</span>
+          <span class="g-go">Choose &rarr;</span>
+        </button>
+        <button class="game-card" data-game="spirit" type="button">
+          <span class="g-ico">&#128302;</span>
+          <span class="g-name">Spirit Duel</span>
+          <span class="g-desc">Plan your spirit moves in secret, read the clues, and outsmart a friend or a boss.</span>
           <span class="g-go">Choose &rarr;</span>
         </button>
         <button class="game-card" data-game="lemonade" type="button">
@@ -557,6 +564,27 @@
       </div>
     </section>
 
+    <!-- GAME: Spirit Duel (Classic Duel, Clue Duel, Duel Puzzles, Boss Detective) -->
+    <section id="spirit" class="screen" hidden>
+      <div class="hud">
+        <nav class="crumbs" data-level="play" data-back="spBack" data-game="spirit" aria-label="Where you are"></nav>
+        <span id="spPill" class="pill" hidden></span>
+        <span id="spPill2" class="pill" hidden></span>
+        <button id="spModes" class="btn ghost small" type="button" hidden>&larr; Modes</button>
+      </div>
+      <div id="spArena" class="sp-arena">
+        <div id="spHud" class="sp-hud" hidden></div>
+        <div class="sp-stage">
+          <div id="spTiles" class="sp-tiles"></div>
+          <div id="spF0" class="sp-fighter f0"></div>
+          <div id="spF1" class="sp-fighter f1"></div>
+          <div id="spFx" class="sp-fx"></div>
+        </div>
+      </div>
+      <p id="spSay" class="sp-say" role="status" aria-live="polite" hidden></p>
+      <div id="spPanel" class="sp-panel"></div>
+    </section>
+
     <!-- GAME: Munchers -->
     <section id="game" class="screen" hidden>
       <div class="hud">
@@ -684,6 +712,8 @@
   <script src="js/sort.js"></script>
   <script src="js/cutshare.js"></script>
   <script src="js/share.js"></script>
+  <script src="js/spiritlogic.js"></script>
+  <script src="js/spirit.js"></script>
   <script src="js/quest.js"></script>
   <script src="js/app.js"></script>
 </body>

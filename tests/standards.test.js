@@ -17,7 +17,7 @@ assert.deepStrictEqual(S.codesFor('rounding'), ['3.NBT.A.1'], 'callers get a cop
 // Every skill any game can record is labeled or in the known-unlabeled list.
 const skills = new Set();
 [require('../js/engine.js').SKILLS, require('../js/runlogic.js').SKILLS, require('../js/archerylogic.js').SKILLS, require('../js/elogic.js').SKILLS,
- require('../js/cutshare.js').SKILLS, require('../js/sortrule.js').SKILLS].forEach((o) => Object.keys(o).forEach((k) => skills.add(k)));
-const unlabeled = ['even-odd', 'boss', 'code', 'machine', 'sort', 'lemon-price'];
+ require('../js/cutshare.js').SKILLS, require('../js/sortrule.js').SKILLS, require('../js/spiritlogic.js').SKILLS].forEach((o) => Object.keys(o).forEach((k) => skills.add(k)));
+const unlabeled = ['even-odd', 'boss', 'code', 'machine', 'sort', 'lemon-price', 'spirit', 'spirit-clue', 'spirit-rule'];
 skills.forEach((k) => assert.ok(S.codesFor(k).length || unlabeled.includes(k), 'skill ' + k + ' needs a verified code or an entry in the unlabeled list'));
 console.log('standards ok (' + Object.keys(S.CODES).length + ' skills labeled)');
