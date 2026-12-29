@@ -6,6 +6,8 @@ the gameplay (think Number Munchers), not a quiz you answer to unlock the game.
 ## Play
 Open `index.html` in any browser (no install, no accounts). If saving ever seems flaky when opened as a plain file (some browsers treat `file://` pages differently), run
 `python3 -m http.server` in this folder and open http://localhost:8000 instead; the hosted site behaves like that.
+Share a game with someone who has no profile: add `?play=<game>` to the address (for example `/?play=spirit`). They answer one grade question and play as an unsaved guest.
+
 Progress is saved privately on the device. To keep it safe or share it across devices, use "Sync between devices (grown-ups)" on the home
 screen (see below), or "Save a backup file".
 
@@ -49,7 +51,7 @@ creatures already earned are kept.
   Balance puzzle cancels, and two cages: win to free a friend. XP, levels, and a team of up to 3.
 - **Sort & Rule**: a gate has a secret rule; test numbers, spot the pattern, then pick the rule (fewer tests = more stars)
 - **Cut & Share**: share pizza fairly. You work out what fraction of a pizza each friend gets, then how many slices that is once the pizzas are cut (equivalent fractions), and from 3rd grade some puzzles ask which of two tables gets more pizza each. A wrong try checks your number against the pizza that is really there
-- **Spirit Duel**: a pass-the-phone or versus-the-computer duel between animal spirits. Each exchange you secretly plan 2-3 moves (flame, earth, splash, wind, hop closer, hop back) and both plans play out together; flame beats earth, earth beats splash, splash turns flame and wind back. Four modes: **Classic Duel** (best of 3 rounds, no clues), **Clue Duel** (you hold 4 of 6 moves and learn one the other side lacks), **Duel Puzzles** (the clues pin down the other plan exactly: build it, then beat it) and **Boss Detective** (the boss follows a hidden rule; watch, test, then name it; good for two sharing a phone). Nobody is hurt: a fighter who is bumped off floats down to a cloud. Logic is the mechanic rather than arithmetic.
+- **Spirit Duel**: a pass-the-phone or versus-the-computer duel between animal spirits. Each exchange you secretly plan 2-3 moves (flame, earth, splash, wind, hop closer, hop back) and both plans play out together; flame beats earth, earth beats splash, splash turns flame and wind back. Four modes: **Classic Duel** (best of 3 rounds, no clues), **Clue Duel** (you hold 4 of 6 moves and learn one the other side lacks), **Duel Puzzles** (the clues pin down the other plan exactly: build it, then beat it) and **Boss Detective** (the boss follows a hidden rule; watch, test, then name it; good for two sharing a phone). Nobody is hurt: a fighter who is bumped off floats down to a cloud. Logic is the mechanic rather than arithmetic. Each fight is revealed slowly, one beat at a time, one player's move and then the other's.
 - One setup screen per game: pick grade and challenge in plain language, then Play
 - Four visual skins (Block World, Creatures, Fantasy, Cute), "calm" mode with no glitches
 
@@ -90,6 +92,7 @@ node tests/browser/save-migration.browser.js # optional, needs Playwright: v1 mi
 node tests/browser/quest.browser.js          # optional, needs Playwright: plays whole Creature Quest adventures through the real buttons
 node tests/browser/map.browser.js            # optional, needs Playwright: plays a whole Creature Quest world-map region (story, groups, rescue, boss, next region)
 node tests/browser/spacing.browser.js        # optional, needs Playwright: every back button has breathing room above the content below it (any new screen is checked automatically)
+node tests/browser/guest.browser.js      # optional, needs Playwright: a direct link such as /?play=spirit skips the player list and plays as an unsaved guest
 node tests/browser/spirit.browser.js     # optional, needs Playwright: plays all four Spirit Duel modes at 375px (duel to the end, pass-the-phone, clue hand, puzzle, boss)
 node tests/browser/newgames.browser.js    # optional, needs Playwright: plays Sort & Rule and Cut & Share (fraction, slices, which table, lose); art loads, sound button covers nothing, win text is honest
 ```

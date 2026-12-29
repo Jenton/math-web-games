@@ -282,6 +282,7 @@
   function askGrade() {
     const p = current;
     askedGrade.add(p.id);
+    $('#gaTitle').innerHTML = 'What grade is <span id="gaName"></span> in?';
     $('#gaName').textContent = p.name;
     $('#gaAv').textContent = p.avatar;
     gradeGrid($('#gaChips'), null, (v) => {
@@ -309,6 +310,7 @@
       ? 'Glitches wander the board. If one touches you, you lose a heart.'
       : 'No glitches: just you and the numbers. Great for learning at your own pace.';
     $('#sampleRule').textContent = g.sample(s);
+    if (current.guest) $('#summary').textContent += ' · Playing as a guest: nothing is saved';
   }
 
   function openSetup(gameId) {
@@ -453,7 +455,26 @@
       };
       reader.readAsText(f);
     });
+    // A direct link such as /?play=spirit skips the player list: a guest (never saved or synced) picks a grade and lands on that game's setup screen.
+    const want = new URLSearchParams(location.search).get('play');
+    if (want && GAMES[want]) return startGuest(want);
     renderHome();
+  }
+
+  function startGuest(gameId) {
+    const g = Store.guestProfile();
+    current = g;
+    applyTheme(g);
+    show('home'); // behind the grade question, and where "Not now" lands
+    renderPlayers();
+    $('#gaTitle').textContent = 'What grade are you in?';
+    $('#gaAv').textContent = g.avatar;
+    gradeGrid($('#gaChips'), null, (v) => {
+      Store.setGrade(g, v);
+      $('#gradeAsk').close();
+      openSetup(gameId);
+    });
+    $('#gradeAsk').showModal();
   }
 
   document.addEventListener('DOMContentLoaded', boot);
