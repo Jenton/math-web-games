@@ -1,5 +1,5 @@
 /* Spirit Duel: how a beat LOOKS. js/spirit.js decides what happens and when; this file only draws it (rules: docs/animation-guide.md).
- * A beat is choreographed like a small cartoon: hop with a stretch and a squash, wind up, strike with the element, a short freeze when it lands,
+ * A beat is choreographed like a small cartoon: hop with a stretch and a squash, wind up, strike with the element, slow motion when it lands,
  * then knockback, sparks and a light shake, while a "camera" leans in on the two spirits. Everything is 2D: transforms and opacity only.
  *   - Final positions and states are always set with plain styles and classes, so with motion off (or a very old browser) the scene is still correct.
  *   - Nothing here is waited on through animation events. Times that spirit.js waits for are in T.
@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const T = { hop: 420, windup: 480, strike: 170, freeze: 90, freezeBig: 140, dash: 190, knock: 480, plunge: 1500, topple: 600, cheer: 1300 };
+  const T = { hop: 420, windup: 480, strike: 170, slow: 520, slowBig: 680, dash: 190, knock: 520, plunge: 1500, topple: 600, cheer: 1300 };
   const OUT = 'cubic-bezier(.2,.8,.2,1)', IN = 'cubic-bezier(.4,0,1,1)', POP = 'cubic-bezier(.3,1.4,.5,1)';
   const COLORS = {
     fire: ['#ffd54f', '#ff9800', '#f4511e'], earth: ['#bcaaa4', '#8d6e63', '#6d4c41'], water: ['#e1f5fe', '#4fc3f7', '#1e88e5'],
@@ -45,7 +45,7 @@
   function piece(cls, x, y, ms) {
     const el = document.createElement('i');
     el.className = cls; el.style.left = ((x + 0.5) / SPL.TILES) * 100 + '%'; el.style.bottom = 46 + y + 'px';
-    $('spFx').appendChild(el); setTimeout(() => el.remove(), ms);
+    $('spFx').appendChild(el); setTimeout(() => el.remove(), ms + 700); // the extra time covers slow motion; every effect ends invisible
     return el;
   }
   /** n bits burst from a point. dir pushes them one way (-1, 0, 1); power is roughly how many px they travel. */
@@ -126,13 +126,20 @@
   function whiff(i, m) { burst(m === 'earth' ? 'dust' : m, xOf(i) + facing(i) * 0.9, 24, 4, facing(i), 14); }
 
   /* ---------- what a strike does to the one it lands on ---------- */
-  /** The instant of contact. After this spirit.js waits T.freeze with everything held still. */
+  /** Slow motion: everything moving in the arena runs at a quarter speed for ms, so the contact can be seen. The shake stays quick. */
+  function slowmo(ms) {
+    if (off() || !Element.prototype.getAnimations) return;
+    const all = $('spArena').getAnimations({ subtree: true }).filter((a) => a.effect && a.effect.target !== $('spShake'));
+    all.forEach((a) => { a.playbackRate = 0.25; });
+    setTimeout(() => all.forEach((a) => { a.playbackRate = 1; }), ms);
+  }
+  /** The instant of contact. spirit.js then starts slowmo and waits T.slow. */
   function impact(victim, m, big) {
     const x = xOf(victim), d = facing(victim);
     popBubble(victim);
     star(x + d * 0.2, 30); ring(m, x + d * 0.2, 30);
-    // the flinch: held through the freeze, then thrown back and settled
-    pose(victim, [{ transform: `translateX(${-d * 4}px) rotate(${-d * 8}deg) scale(.86,1.1)`, filter: 'brightness(1.35)' }, { transform: `translateX(${-d * 4}px) rotate(${-d * 8}deg) scale(.86,1.1)`, filter: 'brightness(1.35)', offset: 0.16 }, { transform: `translate(${-d * (big ? 20 : 13)}px,-9px) rotate(${-d * (big ? 24 : 16)}deg)`, filter: 'brightness(1.1)', offset: 0.42 }, { transform: 'translate(0,0) scale(1.12,.86)', filter: 'none', offset: 0.72 }, { transform: 'none', filter: 'none' }], (big ? T.freezeBig : T.freeze) + 560, 'ease-out');
+    // the flinch: held through the slow motion, then thrown back and settled
+    pose(victim, [{ transform: `translateX(${-d * 4}px) rotate(${-d * 8}deg) scale(.86,1.1)`, filter: 'brightness(1.35)' }, { transform: `translateX(${-d * 4}px) rotate(${-d * 8}deg) scale(.86,1.1)`, filter: 'brightness(1.35)', offset: 0.16 }, { transform: `translate(${-d * (big ? 20 : 13)}px,-9px) rotate(${-d * (big ? 24 : 16)}deg)`, filter: 'brightness(1.1)', offset: 0.42 }, { transform: 'translate(0,0) scale(1.12,.86)', filter: 'none', offset: 0.72 }, { transform: 'none', filter: 'none' }], big ? 700 : 650, 'ease-out');
     burst(m, x + d * 0.2, 30, big ? 12 : 8, -d, big ? 48 : 36); burst('spark', x, 34, 3 * (big ? 2 : 1), 0, 42);
     shake(big);
   }
@@ -173,5 +180,5 @@
     [0, 1].forEach((i) => { $('spF' + i).classList.remove('fall', 'dizzy', 'dash'); const b = bod(i); if (b && b.getAnimations) b.getAnimations().forEach((a) => a.cancel()); });
   }
 
-  root.SpiritFx = { T, cam, hop, windup, strike, whiff, impact, turned, clash, plunge, topple, cheer, crumble, reset };
+  root.SpiritFx = { T, cam, hop, windup, strike, whiff, impact, slowmo, turned, clash, plunge, topple, cheer, crumble, reset };
 })(window);

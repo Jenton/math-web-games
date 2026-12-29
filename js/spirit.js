@@ -70,11 +70,22 @@
   function showAct(i, m) { $('spF' + i).querySelector('.sp-acts').innerHTML = `<span class="sp-act ${m}">${ico(m)}</span>`; }
   const hideActs = (L) => { for (const i of [0, 1]) $('spF' + i).querySelector('.sp-acts').innerHTML = `<span class="sp-act q">${Array(L).fill('?').join(' ')}</span>`; };
 
-  /** The reveal waits stay readable even with Reduce motion on (they are pauses, not animation). */
-  const linger = (ms) => new Promise((r) => setTimeout(r, root.__spiritFast ? 0 : UI.reduced() ? Math.min(ms, 700) : ms));
+  /* Pauses for reading. They are the same with Reduce motion on (a pause is not animation), and a tap on the arena, the "Next" button or Enter ends the one that is running.
+   * The action between them always plays, so nobody can skip past a hit by accident. */
+  const READ = { 'K-1': 3500, '2-3': 2500, '4-5': 2000, 6: 2000 }; // ms a result sentence stays up, by the player's own grade
+  const readMs = () => READ[Grades.bandOf(Store.grade(ctx.profile))] || 2500;
+  let pause = null; // { go, at }
+  const linger = (ms) => new Promise((r) => {
+    if (root.__spiritFast || ms <= 0) { setTimeout(r, 0); return; }
+    const me = { at: Date.now(), go: () => { clearTimeout(timer); if (pause === me) pause = null; r(); } }, timer = setTimeout(me.go, ms);
+    pause = me;
+  });
+  /** Skip the pause that is running. One that has only just begun is left alone, so a double tap skips one step, not two. */
+  function skip() { if (!pause || Date.now() - pause.at < 200) return false; pause.go(); return true; }
   /** The row of slots under the arena: "?" until a move is revealed, then the move. */
   function revealPanel(L, names) {
-    panel(`<div class="sp-beats">${[0, 1].map((i) => `<div><b class="t${i}">${esc(names[i])}</b>${Array.from({ length: L }, (_, k) => `<span class="b${i} q" id="spR${i}-${k}">?</span>`).join('')}</div>`).join('')}</div>`, 'fight');
+    panel(`<div class="sp-beats">${[0, 1].map((i) => `<div><b class="t${i}">${esc(names[i])}</b>${Array.from({ length: L }, (_, k) => `<span class="b${i} q" id="spR${i}-${k}">?</span>`).join('')}</div>`).join('')}</div><button type="button" class="btn ghost" id="spNext">Next &#9193;</button>`, 'fight');
+    tap('#spNext', skip);
   }
   function revealMove(i, k, m) {
     const el = $('spR' + i + '-' + k);
@@ -97,8 +108,8 @@
     }
     // everything below is the same order the rules resolve in: hops, then flame / earth / splash, then wind
     const F = SpiritFx, T = F.T, acts = [0, 1].filter((i) => !HOPS.includes(e.m[i])), put = (i, x) => $('spF' + i).style.setProperty('--x', x);
-    let shown = false;
-    const result = () => { if (shown) return; shown = true; drawHud(null, e.hp); say(SPL.tell(e, names)); [0, 1].forEach((i) => { if (e.dmg[i] > 0) sparkFloat(i, e.dmg[i]); }); };
+    let shown = 0;
+    const result = () => { if (shown) return; shown = Date.now(); drawHud(null, e.hp); say(SPL.tell(e, names)); [0, 1].forEach((i) => { if (e.dmg[i] > 0) sparkFloat(i, e.dmg[i]); }); };
     F.cam('close');
     const hops = [0, 1].filter((i) => HOPS.includes(e.m[i]));
     if (hops.length) {
@@ -126,7 +137,8 @@
       hits.forEach((i) => { if (e.turned[i]) F.turned(i, e.m[i]); F.impact(e.turned[i] ? i : 1 - i, e.m[i], big); });
       Sfx.play(hits.some((i) => e.turned[i]) ? 'pop' : hits.some((i) => e.m[i] === 'earth') ? 'thunk' : 'hit');
       result();
-      await wait(big ? T.freezeBig : T.freeze); if (t !== token) return; // the hit pause
+      F.slowmo(big ? T.slowBig : T.slow);
+      await wait(big ? T.slowBig : T.slow); if (t !== token) return;
       [0, 1].forEach((i) => { if (e.push[i]) { put(i, e.end[i]); if (e.fell[i]) { F.plunge(i); Sfx.play('close'); } } });
       await wait(e.fell[0] || e.fell[1] ? T.plunge : T.knock);
     };
@@ -137,7 +149,7 @@
     [0, 1].forEach((i) => { $('spF' + i).classList.remove('dash'); if (!e.fell[i]) put(i, e.end[i]); });
     const out = [0, 1].filter((i) => e.hp[i] <= 0 && !e.fell[i]);
     out.forEach(F.topple);
-    await linger(1600); if (t !== token) return;
+    await linger(Math.max(700, readMs() - (Date.now() - shown))); if (t !== token) return;
     clearActs();
   }
 
@@ -159,7 +171,9 @@
       drawArena(R, false); SpiritFx.crumble(f.drop[0], f.drop[1]);
       const fell = [0, 1].filter((i) => f.fell[i]);
       fell.forEach(SpiritFx.plunge);
-      await wait(fell.length ? SpiritFx.T.plunge : 900); if (t !== token) return { gone: true };
+      const at = Date.now();
+      await wait(fell.length ? SpiritFx.T.plunge : 700); if (t !== token) return { gone: true };
+      await linger(readMs() - (Date.now() - at)); if (t !== token) return { gone: true };
     }
     return R.over ? ending(R, t) : { over: false };
   }
@@ -201,6 +215,7 @@
       if (k === 'Enter' || k === ' ') { PL.lock(); return true; }
       return false;
     }
+    if ((k === 'Enter' || k === ' ') && $('spNext')) { skip(); return true; }
     const btns = [...document.querySelectorAll('#spPanel [data-num]')].filter((b) => !b.disabled);
     if (d !== null && d >= 1 && btns.length) { const b = btns.find((x) => +x.dataset.num === d); if (b) { b.click(); return true; } }
     if (k === 'Enter') { const go = document.querySelector('#spPanel .go:not([disabled])'); if (go) { go.click(); return true; } }
@@ -480,6 +495,7 @@
     bound = true;
     $('spBack').addEventListener('click', exit);
     $('spModes').addEventListener('click', toModes);
+    $('spArena').addEventListener('click', skip);
     Keys.on('spirit', onKey);
     Keys.hint($('spPanel').parentElement, 'Keyboard: 1 to 6 pick a move, Backspace takes one back, Enter locks it in. On the menus, a number picks a choice and Enter goes on.');
   }

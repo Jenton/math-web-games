@@ -8,14 +8,14 @@ const { serve } = require('../helpers/static-server.js');
 
 (async () => {
   const server = await serve(), browser = await chromium.launch(), errors = [];
-  const open = async (reducedMotion) => {
+  const open = async (reducedMotion, nth = 4) => {
     const page = await (await browser.newContext({ viewport: { width: 375, height: 800 }, reducedMotion })).newPage();
     page.on('pageerror', (e) => errors.push(e.stack));
-    await page.goto(server.url + '?play=spirit'); await page.click('#gaChips button >> nth=4'); await page.click('#playNow');
+    await page.goto(server.url + '?play=spirit'); await page.click('#gaChips button >> nth=' + nth); await page.click('#playNow');
     await page.click('[data-mode=classic]'); await page.click('[data-opp=bold]'); await page.waitForSelector('.sp-moves');
     return page;
   };
-  const plan = async (page) => { for (const m of ['hop', 'wind', 'fire']) await page.click(`[data-m=${m}]`); await page.click('#spLock'); };
+  const plan = async (page) => { for (const m of ['hop', 'wind', 'fire']) if (await page.locator(`[data-m=${m}]:not(:disabled)`).count()) await page.click(`[data-m=${m}]`); await page.click('#spLock'); };
 
   const moving = async () => {
     const page = await open('no-preference');
@@ -28,7 +28,7 @@ const { serve } = require('../helpers/static-server.js');
       }
     });
     assert.strictEqual(await page.locator('.sp-fighter.fall').count(), 2, 'a spirit that went over the edge ends sitting in the clouds');
-    await page.waitForTimeout(2300);
+    await page.waitForTimeout(3300);
     assert.strictEqual(await page.locator('#spFx > *').count(), 0, 'every effect removed itself');
     const seen = await page.evaluate(() => [0, 1].every((i) => { const a = document.querySelector('#spArena').getBoundingClientRect(), b = document.querySelector('#spF' + i + ' img').getBoundingClientRect(); return b.width > 0 && b.right > a.left && b.left < a.right && b.top < a.bottom; }));
     assert.ok(seen, 'both spirits are in view after a fall');
@@ -38,6 +38,17 @@ const { serve } = require('../helpers/static-server.js');
     const left = await page.evaluate(() => ({ cam: document.getElementById('spCam').style.transform, bits: document.getElementById('spFx').children.length, state: document.querySelectorAll('.sp-fighter.fall, .sp-fighter.dizzy, .sp-fighter.dash').length, modes: document.querySelectorAll('.sp-mode').length }));
     assert.deepStrictEqual(left, { cam: '', bits: 0, state: 0, modes: 4 }, 'leaving mid-fight leaves nothing behind');
   };
+  // Pauses: a tap skips one, a double tap does not skip two, and younger grades get longer to read
+  const pacing = async (nth, least) => {
+    const page = await open('no-preference', nth);
+    await plan(page); const said = (re) => page.waitForFunction((r) => new RegExp(r).test(document.getElementById('spSay').textContent), re);
+    await said('^Beat 1'); await page.waitForTimeout(250); await page.locator('#spArena').dblclick();
+    await said('^Guest plays'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('#spSay'), /^Guest plays/, 'a double tap skips one step only');
+    await page.click('#spNext'); await said('^Spark the Chick plays'); await page.waitForTimeout(250); await page.keyboard.press('Enter');
+    const ms = await page.evaluate(() => new Promise((done) => { const say = document.getElementById('spSay'); let t0 = 0; const o = new MutationObserver(() => { if (/^Beat 2/.test(say.textContent)) { o.disconnect(); done(performance.now() - t0); } else if (!t0) t0 = performance.now(); }); o.observe(say, { childList: true, characterData: true, subtree: true }); }));
+    assert.ok(ms > least - 100 && ms < least + 900, `result stays up about ${least} ms, was ${Math.round(ms)}`);
+  };
   const still = async () => {
     const page = await open('reduce');
     await page.evaluate(() => { window.__n = 0; const a = Element.prototype.animate; Element.prototype.animate = function (...x) { window.__n++; return a.apply(this, x); }; });
@@ -46,7 +57,7 @@ const { serve } = require('../helpers/static-server.js');
     assert.strictEqual(await page.evaluate(() => window.__n), 0, 'Reduce motion: no scripted animation');
     assert.strictEqual(await page.evaluate(() => document.getElementById('spCam').style.transform), '', 'Reduce motion: the camera stays still');
   };
-  await Promise.all([moving(), still()]);
+  await Promise.all([moving(), still(), pacing(1, 3500), pacing(4, 2000)]);
   await browser.close(); server.close();
   assert.deepStrictEqual(errors, [], 'page errors: ' + errors.join(' | '));
   console.log('OK: Spirit Duel animation: every effect runs and cleans up, leaving mid-fight is clean, and Reduce motion plays an exchange without animation.');
