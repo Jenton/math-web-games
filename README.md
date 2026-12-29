@@ -6,6 +6,8 @@ the gameplay (think Number Munchers), not a quiz you answer to unlock the game.
 ## Play
 Open `index.html` in any browser (no install, no accounts). If saving ever seems flaky when opened as a plain file (some browsers treat `file://` pages differently), run
 `python3 -m http.server` in this folder and open http://localhost:8000 instead; the hosted site behaves like that.
+Share a game with someone who has no profile: add `?play=<game>` to the address (for example `/?play=spirit`). They answer one grade question and play as an unsaved guest.
+
 Progress is saved privately on the device. To keep it safe or share it across devices, use "Sync between devices (grown-ups)" on the home
 screen (see below), or "Save a backup file".
 
@@ -90,6 +92,7 @@ node tests/browser/save-migration.browser.js # optional, needs Playwright: v1 mi
 node tests/browser/quest.browser.js          # optional, needs Playwright: plays whole Creature Quest adventures through the real buttons
 node tests/browser/map.browser.js            # optional, needs Playwright: plays a whole Creature Quest world-map region (story, groups, rescue, boss, next region)
 node tests/browser/spacing.browser.js        # optional, needs Playwright: every back button has breathing room above the content below it (any new screen is checked automatically)
+node tests/browser/guest.browser.js      # optional, needs Playwright: a direct link such as /?play=spirit skips the player list and plays as an unsaved guest
 node tests/browser/spirit.browser.js     # optional, needs Playwright: plays all four Spirit Duel modes at 375px (duel to the end, pass-the-phone, clue hand, puzzle, boss)
 node tests/browser/newgames.browser.js    # optional, needs Playwright: plays Sort & Rule and Cut & Share (fraction, slices, which table, lose); art loads, sound button covers nothing, win text is honest
 ```

@@ -72,7 +72,10 @@
 .mv:disabled { opacity: .35; cursor: default; }
 .mv.off { opacity: .22; border-style: dashed; }
 .sp-beats { display: grid; gap: 6px; margin: 6px 0; }
-.sp-beats > div { display: flex; justify-content: center; gap: 4px; }
+.sp-beats > div { display: flex; justify-content: center; align-items: center; gap: 4px; }
+.sp-beats > div > b { flex: 0 0 auto; max-width: 7em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; }
+.sp-beats span.q { color: #90a4ae; border-style: dashed; border-color: #b0bec5; min-width: 3.4em; justify-content: center; }
+.sp-beats span.now { box-shadow: 0 0 0 3px #ffe082; }
 .sp-beats span { display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 999px; background: #fff; border: 2px solid var(--c); font-size: .78rem; font-weight: 700; }
 .sp-beats svg { width: 18px; height: 18px; }
 .sp-clues { text-align: left; margin: 6px auto; max-width: 400px; padding-left: 1.5em; }

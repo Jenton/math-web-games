@@ -67,11 +67,30 @@
   function showAct(i, m) { $('spF' + i).querySelector('.sp-acts').innerHTML = `<span class="sp-act ${m}">${ico(m)}</span>`; }
   const hideActs = (L) => { for (const i of [0, 1]) $('spF' + i).querySelector('.sp-acts').innerHTML = `<span class="sp-act q">${Array(L).fill('?').join(' ')}</span>`; };
 
-  /** Play one beat on the arena: show the moves, hop, hit, bump, and say what happened. */
-  async function playBeat(from, e, names) {
+  /** The reveal waits stay readable even with Reduce motion on (they are pauses, not animation). */
+  const linger = (ms) => new Promise((r) => setTimeout(r, root.__spiritFast ? 0 : UI.reduced() ? Math.min(ms, 700) : ms));
+  /** The row of slots under the arena: "?" until a move is revealed, then the move. */
+  function revealPanel(L, names) {
+    panel(`<div class="sp-beats">${[0, 1].map((i) => `<div><b class="t${i}">${esc(names[i])}</b>${Array.from({ length: L }, (_, k) => `<span class="b${i} q" id="spR${i}-${k}">?</span>`).join('')}</div>`).join('')}</div>`, 'fight');
+  }
+  function revealMove(i, k, m) {
+    const el = $('spR' + i + '-' + k);
+    if (el) { el.className = 'b' + i; el.innerHTML = ico(m) + mvName(m); }
+    showAct(i, m);
+  }
+  const markBeat = (k) => document.querySelectorAll('#spPanel .sp-beats span').forEach((el) => el.classList.toggle('now', el.id.endsWith('-' + k)));
+
+  /** Play one beat on the arena: reveal one move, then the other, then hop, hit, bump, and say what happened. */
+  async function playBeat(from, e, names, k, n) {
     const t = token;
-    [0, 1].forEach((i) => showAct(i, e.m[i]));
-    Sfx.play('card'); await wait(650); if (t !== token) return;
+    markBeat(k); clearActs();
+    say(`Beat ${k + 1} of ${n}`);
+    await linger(700); if (t !== token) return;
+    for (const i of [0, 1]) {
+      revealMove(i, k, e.m[i]);
+      say(`${names[i]} plays ${mvName(e.m[i])}…`);
+      Sfx.play('card'); await linger(1300); if (t !== token) return;
+    }
     [0, 1].forEach((i) => $('spF' + i).style.setProperty('--x', e.mid[i]));
     if (e.mid[0] !== from[0] || e.mid[1] !== from[1]) Sfx.play('step');
     [0, 1].forEach((i) => $('spF' + i).classList.toggle('atk', ['fire', 'earth', 'wind'].includes(e.m[i])));
@@ -83,17 +102,18 @@
     drawHud(null, e.hp);
     [0, 1].forEach((i) => { if (e.fell[i]) $('spF' + i).classList.add('fall'); });
     say(SPL.tell(e, names));
-    await wait(900); if (t !== token) return;
+    await linger(1800); if (t !== token) return;
     [0, 1].forEach((i) => $('spF' + i).classList.remove('hit', 'atk'));
     clearActs();
   }
 
   /** The three (or two) beats of an exchange, then the cracking edge. Resolves to { over }. R has already seen none of the beats. */
   async function playPlans(R, plans, names) {
-    const t = token;
+    revealPanel(plans[0].length, names); hideActs(plans[0].length);
+    const t = token; // after the panel: drawing a panel starts a new screen
     for (let k = 0; k < plans[0].length; k++) {
       const from = R.pos.slice(), e = R.beat([plans[0][k], plans[1][k]]);
-      await playBeat(from, e, names);
+      await playBeat(from, e, names, k, plans[0].length);
       if (t !== token) return { gone: true };
       if (R.over) return { over: true };
     }
@@ -252,7 +272,6 @@
   }
   async function fight() {
     const R = S.R;
-    panel(`<div class="sp-beats">${[0, 1].map((i) => `<div>${S.plans[i].map((m) => `<span class="b${i}">${ico(m)}${mvName(m)}</span>`).join('')}</div>`).join('')}</div>`, 'fight');
     S.first = 1 - S.first; // the other player plans first next time
     const r = await playPlans(R, S.plans, S.names);
     if (r.gone) return;
@@ -315,7 +334,6 @@
         const r = SPL.checkBeat(p, you);
         S.lastBeat = you;
         clearActs();
-        panel(`<div class="sp-beats">${[you, p.truth].map((pl, i) => `<div>${pl.map((m) => `<span class="b${i}">${ico(m)}${mvName(m)}</span>`).join('')}</div>`).join('')}</div>`, 'fight');
         S.R = new SPL.Round({ pos: p.pos }); drawArena(S.R); drawHud(S.R);
         const fr = await playPlans(S.R, [you, p.truth], ['You', 'They']);
         if (fr.gone) return;
@@ -373,7 +391,6 @@
       onLock: async (you) => {
         const ctxB = { hist: S.hist, n: S.hist.length, gap: R.gap }, boss = SPL.bossPlan(S.boss.rule, S.boss.habit, ctxB, S.L), gap = R.gap;
         clearActs();
-        panel(`<div class="sp-beats">${[you, boss].map((pl, i) => `<div>${pl.map((m) => `<span class="b${i}">${ico(m)}${mvName(m)}</span>`).join('')}</div>`).join('')}</div>`, 'fight');
         const r = await playPlans(R, [you, boss], ['Your team', 'The boss']);
         if (r.gone) return;
         S.hist.push({ you, boss, gap });

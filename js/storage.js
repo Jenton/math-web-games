@@ -96,6 +96,13 @@
     return p;
   }
 
+  /** A guest for a shared direct link (?play=game): a real profile object that is never put in the saved data, so nothing about it is stored or synced. */
+  function guestProfile() {
+    const p = Save.newProfile({ id: 'guest', name: 'Guest', avatar: '🎮' });
+    p.guest = true;
+    return p;
+  }
+
   /** Deleting leaves a marker so that, once devices sync, another device does not bring the player back. */
   function remove(id) {
     data.deleted[id] = Date.now();
@@ -197,7 +204,7 @@
 
   root.Store = {
     load, save, newProfile, remove, snapshot, onSave, setMeta,
-    record, stat, statSkills, game, bump, total, setField, setSettings, level, setLevel, hasOwnLevel, grade, gradeKnown, setGrade, cell,
+    guestProfile, record, stat, statSkills, game, bump, total, setField, setSettings, level, setLevel, hasOwnLevel, grade, gradeKnown, setGrade, cell,
     exportJSON, importJSON, mergeIn,
     get profiles() { return data.profiles; },
     get lastSaved() { return data.lastSaved; },
