@@ -74,6 +74,7 @@
   registerGame('td', { waves: 'counter', perfect: 'counter' });
   registerGame('sort', { levels: 'counter' });
   registerGame('share', { levels: 'counter' });
+  registerGame('spirit', { duels: 'counter', puzzles: 'counter', bosses: 'counter' }); // Spirit Duel: matches finished, puzzles solved, bosses calmed or beaten
   registerGame('escape', { rooms: 'counter', perfect: 'counter' });
   registerGame('runner', { runs: 'counter', perfect: 'counter' });
   registerGame('archery', { rounds: 'counter', perfect: 'counter' }); // Arrow Range

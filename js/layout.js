@@ -14,6 +14,7 @@
     lemonade: { a: ['.lem-scene'], b: ['#lemBody', '#lemMsg', '.controls'] },
     sort: { a: ['.sort-lanes'], b: ['#sortMsg', '#sortTray', '#sortChoices', '.controls'] },
     share: { a: ['#shPizzas', '#shFriends'], b: ['.share-set', '.controls'] },
+    spirit: { a: ['#spArena'], b: ['#spSay', '#spPanel'] },
   };
 
   function build(id, cfg) {

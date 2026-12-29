@@ -15,3 +15,7 @@ All CC0 1.0 by Kenney (https://kenney.nl); every file was downscaled or converte
 - **Platformer Pack Remastered:** `flagRed1`, `flagRed2`, `flagRed_down`.
 - **Toon Characters:** `male_*` and `female_*` poses (`side`, `idle`, `hold`, `attack0`, `attack1`, `cheer0`, `hurt`).
 - **Interface Sounds:** `sfx/bow_twang` (from `pluck_001`). **RPG Audio:** `sfx/arrow_fly` (`cloth3`). **Impact Sounds:** `sfx/arrow_thunk` (`impactSoft_heavy_000`).
+
+## Spirit Duel
+- Animals (chick, frog, owl, panda, rabbit, penguin, cow, pig) are from the Kenney Animal Pack (CC0 1.0, https://kenney.nl); the files were already in `assets/kenney/animals/`. No new art or sound files.
+- The rules of the Classic Duel (secret simultaneous plans, damage, push, parry, crumbling edge) come from a friend's two-player prototype. The code here was written from scratch with new move names and a new theme, and a test checks that it plays out identically. That prototype has no licence file, so ask the friend before this ships widely.

@@ -194,6 +194,23 @@ for (let seed = 1; seed <= 300; seed++) {
   eq(merge(mk('lap', 3, 1), mk('pad', 5, 4)), merge(mk('pad', 5, 4), mk('lap', 3, 1)), 'Sort & Rule / Cut & Share merge in any order');
 }
 
+/* Spirit Duel keeps three per-device counters (duels, puzzles, bosses) under games.spirit */
+{
+  const mk = (dev, d1, p1, b1) => {
+    const d = Save.newData();
+    const p = Save.newProfile({ id: 'p1', name: 'K', avatar: 'x', now: 1 });
+    p.games.spirit = { duels: { [dev]: d1 }, puzzles: { [dev]: p1 }, bosses: { [dev]: b1 } };
+    d.profiles.push(p);
+    return d;
+  };
+  const m = merge(merge(mk('lap', 3, 1, 0), mk('pad', 5, 4, 2)), mk('phone', 2, 0, 1));
+  const g = m.profiles[0].games.spirit;
+  assert.strictEqual(Save.sumCounter(g.duels), 10, 'Spirit Duel: every device\'s matches are summed');
+  assert.strictEqual(Save.sumCounter(g.puzzles), 5, 'Spirit Duel: every device\'s puzzles are summed');
+  assert.strictEqual(Save.sumCounter(g.bosses), 3, 'Spirit Duel: every device\'s bosses are summed');
+  eq(merge(mk('lap', 3, 1, 0), mk('pad', 5, 4, 2)), merge(mk('pad', 5, 4, 2), mk('lap', 3, 1, 0)), 'Spirit Duel merges in any order');
+}
+
 /* each device only increments its own counter, so the merged total must equal the SUM of what every device did (no lost increments) */
 {
   const mk = (dev, wins) => {
