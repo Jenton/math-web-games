@@ -43,7 +43,7 @@
     tiles.innerHTML = Array.from({ length: SPL.TILES }, () => '<i class="sp-tile"></i>').join('');
     [0, 1].forEach((i) => { $('spF' + i).innerHTML = `<span class="sp-bod"><img alt="" draggable="false"><span class="sp-dizzy" aria-hidden="true">✦ ✦ ✦</span></span><span class="sp-acts"></span>`; });
   }
-  function setFighter(i, a, name) { const f = $('spF' + i); f.querySelector('img').src = art(a); f.setAttribute('aria-label', name); f.classList.toggle('big', a === 'cow'); }
+  function setFighter(i, a, name) { const f = $('spF' + i); f.querySelector('img').src = art(a); f.setAttribute('aria-label', name); f.classList.toggle('big', a === 'cow'); SpiritFx.setWeight(i, a); }
   /** Draw a position at rest. up = false keeps everyone's pose (the edge is crumbling mid-scene). */
   function drawArena(R, up) {
     if (up !== false) SpiritFx.reset();
@@ -108,6 +108,7 @@
     }
     // everything below is the same order the rules resolve in: hops, then flame / earth / splash, then wind
     const F = SpiritFx, T = F.T, acts = [0, 1].filter((i) => !HOPS.includes(e.m[i])), put = (i, x) => $('spF' + i).style.setProperty('--x', x);
+    const grand = (i) => (e.landed[i] || e.turned[i]) && e.dmg[e.turned[i] ? i : 1 - i] > 1; // a two-spark hit gets the full show; small hits stay small
     let shown = 0;
     const result = () => { if (shown) return; shown = Date.now(); drawHud(null, e.hp); say(SPL.tell(e, names)); [0, 1].forEach((i) => { if (e.dmg[i] > 0) sparkFloat(i, e.dmg[i]); }); };
     F.cam('close');
@@ -115,17 +116,18 @@
     if (hops.length) {
       hops.forEach((i) => { F.hop(i, from[i], e.mid[i]); put(i, e.mid[i]); });
       Sfx.play('step'); F.cam('close');
-      await wait(T.hop); if (t !== token) return;
+      await wait(Math.max(...hops.map(F.hopMs)));
+      hops.forEach((i) => $('spF' + i).style.removeProperty('--lag')); if (t !== token) return;
     }
     if (acts.length) {
       clearActs();
-      acts.forEach((i) => F.windup(i, e.m[i]));
+      acts.forEach((i) => F.windup(i, e.m[i], grand(i)));
       if (acts.some((i) => e.m[i] !== 'water')) Sfx.play('fly');
-      await wait(T.windup); if (t !== token) return;
+      await wait(acts.some(grand) ? T.windupBig : T.windup); if (t !== token) return;
     }
     /** One wave of attacks: strike together, then for each that connects a held moment and the consequences. */
     const wave = async (who, travel) => {
-      who.forEach((i) => F.strike(i, e.m[i], travel ? e.end[i] : e.mid[1 - i], travel || e.landed[i] || e.turned[i]));
+      who.forEach((i) => F.strike(i, e.m[i], travel ? e.end[i] : e.mid[1 - i], travel || e.landed[i] || e.turned[i], grand(i)));
       if (travel) who.forEach((i) => { $('spF' + i).classList.add('dash'); put(i, e.end[i]); });
       await wait(travel ? T.dash : T.strike); if (t !== token) return;
       const hits = who.filter((i) => e.landed[i] || e.turned[i]);
