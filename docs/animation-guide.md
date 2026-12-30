@@ -251,6 +251,10 @@ derive from `--tick` (set per step by `js/td.js`), so **Fast** mode shortens eve
 stone from the ground, bubble shield, wind dash with after-images), slow motion at a quarter speed (520 ms, 680 ms for a two-spark hit), then knockback, bits and a light shake (3 or 5 px). A camera layer
 (`#spCam`) leans in for the action and backs out for falls. A fall tumbles behind the clouds and pops up sitting on one; out of sparks sits down dizzy; the winner hops. All
 transforms and opacity, drawn with `element.animate`, never waited on; final states are plain classes, so with Reduce motion the scene just steps from state to state.
+**Weight:** each animal has one (`WEIGHT` in `js/spiritfx.js`, chick 0.7 to cow 1.7; looks only, never rules). Heavy: long crouch, low hop, deep squash, a thud that shakes the
+arena, slower breathing, little knockback. Light: springs high with a second small bounce, flies further when hit. Every landing makes the stone dip and spring back with
+whoever is on it; heavy ones pass the dip to the next two stones. It uses the separate `translate` property so it adds to the transforms already there.
+**Scale to the event:** only a two-spark hit gets the deep 660 ms wind-up, long smear, bigger burst and camera punch, so it stands out from ordinary hits.
 The result sentence stays up by grade (`READ` in `js/spirit.js`: 3.5 s for K-1, 2.5 s for 2-3, 2 s above), and a tap on the arena, Next, or Enter ends any reading pause; the action itself is never skipped.
 
 Not yet done: Creature Quest (another stream owns its art). Balance is blocked on the rework

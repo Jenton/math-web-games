@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const T = { hop: 420, windup: 480, strike: 170, slow: 520, slowBig: 680, dash: 190, knock: 520, plunge: 1500, topple: 600, cheer: 1300 };
+  const T = { hop: 420, windup: 480, windupBig: 660, strike: 170, slow: 520, slowBig: 680, dash: 190, knock: 520, plunge: 1500, topple: 600, cheer: 1300 };
   const OUT = 'cubic-bezier(.2,.8,.2,1)', IN = 'cubic-bezier(.4,0,1,1)', POP = 'cubic-bezier(.3,1.4,.5,1)';
   const COLORS = {
     fire: ['#ffd54f', '#ff9800', '#f4511e'], earth: ['#bcaaa4', '#8d6e63', '#6d4c41'], water: ['#e1f5fe', '#4fc3f7', '#1e88e5'],
@@ -60,22 +60,69 @@
     }
   }
   function ring(kind, x, y) { if (!off()) anim(piece('sp-ring ' + kind, x, y, 420), [{ transform: 'translate(-50%,50%) scale(.2)', opacity: 1 }, { transform: 'translate(-50%,50%) scale(1.5)', opacity: 0 }], 400, OUT, { fill: 'forwards' }); }
-  function star(x, y) { if (!off()) anim(piece('sp-star', x, y, 300), [{ transform: 'translate(-50%,50%) scale(.3) rotate(0)', opacity: 1 }, { transform: 'translate(-50%,50%) scale(1.15) rotate(20deg)', opacity: 1, offset: 0.35 }, { transform: 'translate(-50%,50%) scale(.9) rotate(35deg)', opacity: 0 }], 290, OUT, { fill: 'forwards' }); }
+  function star(x, y, big) { if (!off()) anim(piece('sp-star' + (big ? ' big' : ''), x, y, 300), [{ transform: 'translate(-50%,50%) scale(.3) rotate(0)', opacity: 1 }, { transform: 'translate(-50%,50%) scale(1.15) rotate(20deg)', opacity: 1, offset: 0.35 }, { transform: 'translate(-50%,50%) scale(.9) rotate(35deg)', opacity: 0 }], 290, OUT, { fill: 'forwards' }); }
+
+  /* ---------- weight ---------- */
+  // How heavy each animal feels (1 = ordinary). Heavy ones gather longer, jump lower and land with a thud; light ones spring up high and bounce.
+  // It only changes how a move looks: the rules treat every spirit the same.
+  const WEIGHT = { chick: 0.7, rabbit: 0.85, frog: 0.85, owl: 1, penguin: 1.1, pig: 1.2, panda: 1.4, cow: 1.7 };
+  function setWeight(i, animal) { const f = $('spF' + i), w = WEIGHT[animal] || 1; f.dataset.w = w; f.style.setProperty('--w', w); }
+  const weight = (i) => parseFloat($('spF' + i).dataset.w) || 1;
+  const heavy = (i) => weight(i) >= 1.3;
+  const hopMs = (i) => Math.round(T.hop * (0.7 + 0.3 * Math.max(1, weight(i)) * (heavy(i) ? 1.25 : 1)));
+
+  /** A stone gives way under a landing and springs back, carrying whoever stands on it. Heavy landings travel to the stones next to it.
+   *  Uses the separate `translate` property, so it adds to the transforms that place, tip and wobble things. */
+  function dip(x, w, delay) {
+    if (off()) return;
+    const at = Math.round(x), stones = $('spTiles').children, reach = w >= 1.3 ? 2 : w >= 1 ? 1 : 0;
+    for (let k = -reach; k <= reach; k++) {
+      const n = at + k, d = 5.5 * w * [1, 0.45, 0.2][Math.abs(k)];
+      if (!stones[n] || stones[n].classList.contains('gone')) continue;
+      const frames = [{ translate: '0 0' }, { translate: `0 ${d}px`, offset: 0.25 }, { translate: `0 ${-d * 0.3}px`, offset: 0.6 }, { translate: '0 0' }];
+      const ride = [stones[n]].concat([0, 1].filter((i) => Math.round(xOf(i)) === n && !$('spF' + i).classList.contains('fall')).map((i) => $('spF' + i)));
+      ride.forEach((el) => anim(el, frames, 260 + 90 * w, 'ease-out', { delay: (delay || 0) + Math.abs(k) * 45 }));
+    }
+  }
+  /** Touching down: dust and a dip, and for a heavy spirit a thud that shakes the arena. */
+  function land(i, x, w) {
+    dip(x, w); burst('dust', x, 2, w >= 1.3 ? 10 : w < 0.8 ? 3 : 5, 0, 12 + 10 * w);
+    if (w >= 1.3) { shake(false); Sfx.play('thunk'); }
+  }
+  /** Do fn after ms, unless the scene was reset in between (the player left, or a new exchange began). */
+  let scene = 0;
+  function later(ms, fn) { if (off()) return; const s = scene; setTimeout(() => { if (s === scene) fn(); }, ms); }
 
   /* ---------- hops ---------- */
   function hop(i, from, to) {
-    const back = (to - from) * facing(i) < 0, still = to === from;
-    pose(i, still
-      ? [{ transform: 'none' }, { transform: `translateX(${-facing(i) * 5}px) rotate(${-facing(i) * 10}deg)`, offset: 0.35 }, { transform: `translateX(${facing(i) * 3}px) rotate(${facing(i) * 7}deg)`, offset: 0.7 }, { transform: 'none' }] // no room: teeter
-      : [{ transform: 'scale(1.14,.82)', offset: 0 }, { transform: `translateY(${back ? -24 : -17}px) scale(.92,1.12) rotate(${facing(i) * (back ? -9 : 7)}deg)`, offset: 0.45 }, { transform: 'translateY(0) scale(1.16,.82)', offset: 0.82 }, { transform: 'none' }], T.hop, still ? OUT : 'ease-in-out');
-    if (!still) { burst('dust', from, 2, 4, -Math.sign(to - from), 16); setTimeout(() => burst('dust', to, 2, 5, 0, 18), off() ? 0 : T.hop * 0.8); }
+    const back = (to - from) * facing(i) < 0, still = to === from, w = weight(i), ms = hopMs(i), d = facing(i);
+    if (still) { // no room: teeter
+      pose(i, [{ transform: 'none' }, { transform: `translateX(${-d * 5}px) rotate(${-d * 10}deg)`, offset: 0.35 }, { transform: `translateX(${d * 3}px) rotate(${d * 7}deg)`, offset: 0.7 }, { transform: 'none' }], T.hop);
+      return;
+    }
+    const up = (back ? 24 : 17) / w, push = heavy(i) ? 0.34 : 0.14, down = heavy(i) ? 0.72 : 0.7, sq = 0.12 + 0.08 * w; // sq: how deep the crouch and the landing squash
+    const tilt = d * (back ? -9 : 7) / w;
+    const frames = [
+      { transform: 'none', offset: 0, easing: OUT },
+      { transform: `scale(${1 + sq * 0.8},${1 - sq})`, offset: push, easing: OUT },
+      { transform: `translateY(${-up}px) scale(${1 - 0.07 / w},${1 + 0.1 / w}) rotate(${tilt}deg)`, offset: (push + down) / 2, easing: IN },
+      { transform: `translateY(0) scale(${1 + sq},${1 - sq * 1.05})`, offset: down, easing: OUT },
+    ];
+    if (w < 0.9) frames.push({ transform: `translateY(${-5 / w}px) scale(.97,1.04)`, offset: 0.86, easing: IN }); // light: a second little bounce
+    frames.push({ transform: 'none', offset: 1 });
+    pose(i, frames, ms, 'linear');
+    $('spF' + i).style.setProperty('--lag', off() ? '0ms' : Math.round(ms * push * 0.8) + 'ms'); // the slide waits for the push-off
+    burst('dust', from, 2, 4, -Math.sign(to - from), 16);
+    later(ms * down, () => land(i, to, w));
   }
 
   /* ---------- wind-up: the spirit gathers its element ---------- */
-  function windup(i, m) {
-    const d = facing(i), x = xOf(i);
-    const hold = { fire: `translateX(${-d * 6}px) rotate(${-d * 10}deg) scale(1.04,.95)`, earth: 'translateY(-15px) scale(.95,1.1)', water: `translateX(${-d * 3}px) scale(1.06,.93)`, wind: `translateX(${-d * 9}px) scale(1.18,.78) rotate(${-d * 5}deg)` }[m];
-    pose(i, [{ transform: 'none' }, { transform: hold, offset: 0.6 }, { transform: hold }], T.windup + 60, OUT);
+  /** big: this one is about to land for two sparks, so it gathers deeper and longer. */
+  function windup(i, m, big) {
+    const d = facing(i), x = xOf(i), ms = big ? T.windupBig : T.windup;
+    const hold = { fire: `translateX(${-d * 6}px) rotate(${-d * 10}deg) scale(1.04,.95)`, earth: 'translateY(-15px) scale(.95,1.1)', water: `translateX(${-d * 3}px) scale(1.06,.93)`, wind: big ? `translateX(${-d * 17}px) scale(1.34,.62) rotate(${-d * 9}deg)` : `translateX(${-d * 9}px) scale(1.18,.78) rotate(${-d * 5}deg)` }[m];
+    const all = ms + (m === 'wind' ? 400 : 60); // wind strikes last, so it stays coiled while flame and earth go first (the next pose replaces this one)
+    pose(i, [{ transform: 'none' }, { transform: hold, offset: 0.6 * ms / all }, { transform: hold }], all, OUT);
     if (off()) return;
     if (m === 'water') { // the bubble stays up until the beat ends
       const s = piece('sp-bubble', x + d * 0.12, 32, T.windup + 1500); s.dataset.i = i;
@@ -84,16 +131,17 @@
     }
     // bits are drawn in toward the spirit
     const c = COLORS[m];
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * Math.PI * 2, r = 30, el = piece('sp-bit ' + m, x, m === 'earth' ? 4 : 28, T.windup);
+    const n = big ? 12 : 8;
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2, r = big ? 44 : 30, el = piece('sp-bit ' + m, x, m === 'earth' ? 4 : 28, ms);
       el.style.width = el.style.height = 5 + (k % 3) * 2 + 'px'; el.style.background = c[k % 3];
-      anim(el, [{ transform: `translate(${Math.cos(a) * r}px,${m === 'earth' ? 0 : Math.sin(a) * r}px) scale(.4)`, opacity: 0 }, { opacity: 1, offset: 0.4 }, { transform: `translate(${d * 6}px,0) scale(1.2)`, opacity: 1 }], T.windup - 20 - (k % 4) * 40, IN, { fill: 'both', delay: (k % 4) * 40 });
+      anim(el, [{ transform: `translate(${Math.cos(a) * r}px,${m === 'earth' ? 0 : Math.sin(a) * r}px) scale(.4)`, opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 1, offset: 0.9 }, { transform: `translate(${d * 6}px,0) scale(1.2)`, opacity: 0 }], ms - 20 - (k % 4) * 40, IN, { fill: 'both', delay: (k % 4) * 40 });
     }
   }
 
   /* ---------- strikes ---------- */
   /** The attack itself, toward stone tx. reach = false: it fizzles short of the other spirit. */
-  function strike(i, m, tx, reach) {
+  function strike(i, m, tx, reach, big) {
     const d = facing(i), x = xOf(i), u = tile();
     if (m === 'fire') {
       pose(i, [{ transform: `translateX(${-d * 6}px) rotate(${-d * 10}deg)` }, { transform: `translateX(${d * u * 0.28}px) rotate(${d * 9}deg) scale(1.12,.92)`, offset: 0.3 }, { transform: `translateX(${d * u * 0.22}px) rotate(${d * 6}deg)`, offset: 0.6 }, { transform: 'none' }], 520);
@@ -107,18 +155,22 @@
     } else if (m === 'earth') {
       pose(i, [{ transform: 'translateY(-15px) scale(.95,1.1)' }, { transform: 'translateY(0) scale(1.25,.72)', offset: 0.28 }, { transform: 'translateY(0) scale(1.1,.9)', offset: 0.6 }, { transform: 'none' }], 480, OUT);
       if (off()) return;
+      later(T.strike * 0.8, () => land(i, x, weight(i) + 0.35)); // the stomp is always a firm one
       burst('earth', x, 2, 5, d, 18);
       const rock = piece('sp-rock', x + d * (reach ? Math.abs(tx - x) * 0.75 : 0.8), -4, 620);
       anim(rock, [{ transform: 'translateX(-50%) scaleY(0)' }, { transform: `translateX(-50%) scaleY(${reach ? 1.1 : 0.55})`, offset: 0.22 }, { transform: `translateX(-50%) scaleY(${reach ? 1 : 0.5})`, offset: 0.65 }, { transform: 'translateX(-50%) scaleY(0)' }], 600, OUT, { fill: 'forwards' });
     } else if (m === 'wind') {
       const lean = `translateX(${d * u * 0.3}px) rotate(${d * 14}deg) scale(1.2,.84)`;
-      pose(i, [{ transform: `translateX(${-d * 9}px) scale(1.18,.78)` }, { transform: lean, offset: 0.25 }, { transform: lean, offset: 0.5 }, { transform: 'none' }], 640);
+      const from = big ? `translateX(${-d * 17}px) scale(1.34,.62)` : `translateX(${-d * 9}px) scale(1.18,.78)`;
+      const smear = big ? `translateX(${d * u * 0.1}px) scale(1.8,.56)` : `translateX(${d * u * 0.1}px) scale(1.35,.76)`; // one long stretched moment in mid-dash
+      pose(i, [{ transform: from }, { transform: smear, offset: 0.12 }, { transform: lean, offset: 0.27 }, { transform: lean, offset: 0.5 }, { transform: 'none' }], 640);
       if (off()) return;
-      const src = $('spF' + i).querySelector('img').src, big = $('spF' + i).classList.contains('big');
-      for (let k = 0; k < 3; k++) { // after-images along the dash
-        const g = piece('sp-ghost' + (big ? ' big' : ''), x + (tx - x) * k * 0.3, 0, 420); g.style.backgroundImage = `url("${src}")`;
+      const src = $('spF' + i).querySelector('img').src, tall = $('spF' + i).classList.contains('big');
+      const n = big ? 5 : 3;
+      for (let k = 0; k < n; k++) { // after-images along the dash
+        const g = piece('sp-ghost' + (tall ? ' big' : ''), x + (tx - x) * k * 0.9 / n, 0, 420); g.style.backgroundImage = `url("${src}")`;
         anim(g, [{ opacity: 0.55, transform: 'translateX(-50%) scale(1.15,.88)' }, { opacity: 0, transform: `translateX(calc(-50% - ${d * 10}px)) scale(1.3,.8)` }], 260, OUT, { fill: 'both', delay: k * 50 });
-        const w = piece('sp-gust', x, 12 + k * 18, 480);
+        const w = piece('sp-gust', x, 12 + k * (54 / n), 480);
         anim(w, [{ transform: `translateX(-50%) scaleX(${d * 0.2})`, opacity: 0 }, { transform: `translateX(calc(-50% + ${d * u * 0.7}px)) scaleX(${d})`, opacity: 0.95, offset: 0.4 }, { transform: `translateX(calc(-50% + ${d * u * 1.8}px)) scaleX(${d * 0.5})`, opacity: 0 }], 400, OUT, { fill: 'both', delay: k * 35 });
       }
     }
@@ -137,10 +189,14 @@
   function impact(victim, m, big) {
     const x = xOf(victim), d = facing(victim);
     popBubble(victim);
-    star(x + d * 0.2, 30); ring(m, x + d * 0.2, 30);
-    // the flinch: held through the slow motion, then thrown back and settled
-    pose(victim, [{ transform: `translateX(${-d * 4}px) rotate(${-d * 8}deg) scale(.86,1.1)`, filter: 'brightness(1.35)' }, { transform: `translateX(${-d * 4}px) rotate(${-d * 8}deg) scale(.86,1.1)`, filter: 'brightness(1.35)', offset: 0.16 }, { transform: `translate(${-d * (big ? 20 : 13)}px,-9px) rotate(${-d * (big ? 24 : 16)}deg)`, filter: 'brightness(1.1)', offset: 0.42 }, { transform: 'translate(0,0) scale(1.12,.86)', filter: 'none', offset: 0.72 }, { transform: 'none', filter: 'none' }], big ? 700 : 650, 'ease-out');
-    burst(m, x + d * 0.2, 30, big ? 12 : 8, -d, big ? 48 : 36); burst('spark', x, 34, 3 * (big ? 2 : 1), 0, 42);
+    const w = weight(victim), held = `translateX(${-d * 4}px) rotate(${-d * 8}deg) scale(${big ? '.72,1.2' : '.86,1.1'})`, ms = big ? 700 : 650, far = (big ? 32 : 13) / w, sq = 0.08 + 0.06 * w + (big ? 0.06 : 0);
+    star(x + d * 0.2, 30, big); ring(m, x + d * 0.2, 30);
+    // the flinch: held through the slow motion, then thrown back (light ones further and higher) and settled
+    pose(victim, [{ transform: held, filter: 'brightness(1.35)' }, { transform: held, filter: 'brightness(1.35)', offset: 0.16 }, { transform: `translate(${-d * far}px,${-(big ? 20 : 9) / w}px) rotate(${-d * (big ? 30 : 16) / w}deg) scale(1.06,.96)`, filter: 'brightness(1.1)', offset: 0.42 }, { transform: `translate(0,0) scale(${1 + sq},${1 - sq})`, filter: 'none', offset: 0.72 }, { transform: 'none', filter: 'none' }], ms, 'ease-out');
+    const slow = big ? T.slowBig : T.slow; // during slow motion only a quarter of the time passes for the animation
+    later(slow + ms * 0.72 - slow * 0.25, () => { if (!$('spF' + victim).classList.contains('fall')) land(victim, xOf(victim), w); });
+    burst(m, x + d * 0.2, 30, big ? 12 : 8, -d, big ? 56 : 36); burst('spark', x, 34, big ? 8 : 3, 0, big ? 56 : 42);
+    if (big) { ring('spark', x + d * 0.2, 30); anim($('spCam'), [{ scale: '1' }, { scale: '1.1', offset: 0.4 }, { scale: '1' }], 420, OUT); } // the camera punches in
     shake(big);
   }
   /** A shield whose owner is hit bursts (earth beats splash). */
@@ -166,19 +222,23 @@
   function topple(i) {
     const f = $('spF' + i); f.classList.add('dizzy');
     pose(i, [{ transform: 'none' }, { transform: `translateY(-10px) rotate(${-facing(i) * 14}deg)`, offset: 0.35 }, { transform: 'translateY(0) scale(1.2,.72)', offset: 0.7 }, { transform: 'scale(1.06,.88)' }], T.topple, 'ease-in-out');
+    later(T.topple * 0.7, () => land(i, xOf(i), weight(i)));
   }
   function cheer(i) {
     if ($('spF' + i).classList.contains('fall')) return;
     cam(i);
-    pose(i, [{ transform: 'scale(1.15,.8)' }, { transform: 'translateY(-26px) scale(.92,1.12) rotate(-7deg)', offset: 0.5 }, { transform: 'scale(1.15,.82)' }], T.cheer / 3, 'ease-in-out', { iterations: 3 });
+    const w = weight(i), n = w < 0.9 ? 4 : heavy(i) ? 2 : 3, ms = T.cheer / n; // light: quick high hops; heavy: two big thumps
+    pose(i, [{ transform: 'scale(1.15,.8)', easing: OUT }, { transform: `translateY(${-24 / w}px) scale(.92,1.12) rotate(-7deg)`, offset: 0.5, easing: IN }, { transform: 'scale(1.15,.82)' }], ms, 'linear', { iterations: n });
+    for (let k = 1; k <= n; k++) later(ms * k - 20, () => land(i, xOf(i), w));
     burst('spark', xOf(i), 60, 12, 0, 52);
   }
   function crumble(lo, hi) { [lo, hi].forEach((x) => burst('earth', x, -12, 8, 0, 26)); shake(false); }
   /** Everyone back on their feet, camera out, nothing in the air. */
   function reset() {
+    scene++;
     cam(null); $('spFx').innerHTML = '';
-    [0, 1].forEach((i) => { $('spF' + i).classList.remove('fall', 'dizzy', 'dash'); const b = bod(i); if (b && b.getAnimations) b.getAnimations().forEach((a) => a.cancel()); });
+    [0, 1].forEach((i) => { $('spF' + i).classList.remove('fall', 'dizzy', 'dash'); $('spF' + i).style.removeProperty('--lag'); const b = bod(i); if (b && b.getAnimations) b.getAnimations().forEach((a) => a.cancel()); });
   }
 
-  root.SpiritFx = { T, cam, hop, windup, strike, whiff, impact, slowmo, turned, clash, plunge, topple, cheer, crumble, reset };
+  root.SpiritFx = { T, setWeight, hopMs, cam, hop, windup, strike, whiff, impact, slowmo, turned, clash, plunge, topple, cheer, crumble, reset };
 })(window);

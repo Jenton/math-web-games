@@ -23,10 +23,12 @@ const { serve } = require('../helpers/static-server.js');
       const F = SpiritFx, nap = (ms) => new Promise((r) => setTimeout(r, ms));
       for (const i of [0, 1]) {
         F.cam('close'); F.hop(i, 2, 3); F.hop(i, 2, 2);
-        for (const m of ['fire', 'earth', 'water', 'wind']) { F.windup(i, m); F.strike(i, m, 4, true); F.strike(i, m, 4, false); F.whiff(i, m); F.impact(i, m, true); F.turned(i, m); }
+        for (const m of ['fire', 'earth', 'water', 'wind']) { F.windup(i, m); F.windup(i, m, true); F.strike(i, m, 4, true, true); F.strike(i, m, 4, true); F.strike(i, m, 4, false); F.whiff(i, m); F.impact(i, m, true); F.turned(i, m); }
         F.clash(); F.crumble(0, 7); F.topple(i); F.cheer(i); await nap(60); F.plunge(i);
       }
     });
+    const w = await page.evaluate(() => { const F = SpiritFx, at = (a) => { F.setWeight(0, a); return F.hopMs(0); }, r = [at('chick'), at('owl'), at('cow')]; F.setWeight(0, 'rabbit'); return r; });
+    assert.ok(w[2] > w[1] && w[1] >= w[0] && w[2] < 700, 'a heavy spirit takes longer to hop, but never drags: ' + w);
     assert.strictEqual(await page.locator('.sp-fighter.fall').count(), 2, 'a spirit that went over the edge ends sitting in the clouds');
     await page.waitForTimeout(3300);
     assert.strictEqual(await page.locator('#spFx > *').count(), 0, 'every effect removed itself');
