@@ -67,6 +67,7 @@ the live site (what must be public is, and `.git`, workflows, docs, tests and Fi
 node tests/engine.test.js    # verifies every Munchers rule at every band/star level, and the grade 3 and 4 extra rules (fractions, tens-times, sums within 1000, tenths)
 node tests/puzzles.test.js   # verifies Balance solutions are unique and Machine par is optimal
 node tests/newgames.test.js  # Sort & Rule has one fitting rule; Cut & Share fraction/slices/compare answers are exactly right; Balance worked steps
+node tests/sfx.test.js  # every sound a game can play exists, and each Spirit Duel move has one
 node tests/spirit.test.js  # Spirit Duel: rules match the original prototype (hash of 269,535 beats), puzzles have exactly one answer, AI plans are legal and the champion is hard to exploit, boss rules are obeyed and tell apart, kid-safe wording
 node tests/cutshare.test.js  # Cut & Share design: fractions never whole, no obvious compare winner, compare puzzles 2 and 4 of a round, star rule
 node tests/shop.test.js      # verifies Lemonade Stand jobs have one right answer in every band

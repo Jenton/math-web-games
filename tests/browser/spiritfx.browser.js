@@ -36,9 +36,9 @@ const { serve } = require('../helpers/static-server.js');
       return bad;
     });
     assert.deepStrictEqual(bodies, [], 'poses');
-    const size = page.viewportSize(), tall = () => page.evaluate(() => document.querySelector('#spF0 .sp-pic').getBoundingClientRect().height);
+    const size = page.viewportSize(), tall = () => page.evaluate(() => document.querySelector('#spArena .sp-zoom').getBoundingClientRect().height); // the scene, not a spirit: the camera zooms on the spirits, so their size depends on the moment
     const small = await tall(); await page.setViewportSize({ width: 1440, height: 900 }); await page.waitForTimeout(200);
-    assert((await tall()) > small * 1.7, 'the spirits are bigger on a desktop'); await page.setViewportSize(size); await page.waitForTimeout(200);
+    assert((await tall()) > small * 2, 'the scene is bigger on a desktop'); await page.setViewportSize(size); await page.waitForTimeout(200);
     // faces: every animal in the game has eyes mapped, every expression draws something, and the drawing lies exactly on the picture
     const faces = await page.evaluate(() => {
       const used = Object.values(SPL.PERSONAS).map((p) => p.art).concat(['rabbit', 'penguin', 'cow', 'pig']), bad = [];

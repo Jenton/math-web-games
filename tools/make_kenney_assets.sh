@@ -68,10 +68,10 @@ snd "$U/rollover2.ogg"         sfx/step
 snd "$R2/upgrade4.ogg"          sfx/solved   # rising chiptune sweep, same family as the coin ding (the old powerUp3 ended on falling notes)
 snd "$I/glass_003.ogg"         sfx/level
 snd "$IM/impactGeneric_light_001.ogg" sfx/place
-snd "$I/maximize_004.ogg"      sfx/card
+# sfx/card_soft is our own sound: tools/make_tap_sound.py (maximize_004 was too shrill for a sound heard this often)
 snd "$R2/lose2.ogg"            sfx/lose
 snd "$R2/hurt2.ogg"            sfx/hurt
-snd "$RPG/knifeSlice.ogg"      sfx/hit
+# sfx/hit_soft and the Spirit Duel move sounds (sfx/sp_*): tools/make_move_sounds.sh
 snd "$I/drop_002.ogg"          sfx/pop    # soft bubble pop for Number Defense kills (the coin ding was too sharp to hear on every hit)
 snd "$RPG/bookFlip1.ogg"       sfx/flip
 # Arrow Range (fixed sounds, never random variants): string pluck for the bow, cloth swish for the flight, soft thud for the arrow landing. Hit and miss reuse sfx/correct and sfx/wrong.

@@ -115,18 +115,24 @@
     const hops = [0, 1].filter((i) => HOPS.includes(e.m[i]));
     if (hops.length) {
       hops.forEach((i) => { F.hop(i, from[i], e.mid[i]); put(i, e.mid[i]); });
-      Sfx.play('step'); F.cam('close');
+      Sfx.play('hop'); F.cam('close');
       await wait(Math.max(...hops.map(F.hopMs)));
       hops.forEach((i) => $('spF' + i).style.removeProperty('--lag')); if (t !== token) return;
     }
     if (acts.length) {
       clearActs();
       acts.forEach((i) => F.windup(i, e.m[i], grand(i)));
-      if (acts.some((i) => e.m[i] !== 'water')) Sfx.play('fly');
-      await wait(acts.some(grand) ? T.windupBig : T.windup); if (t !== token) return;
+      if (acts.some((i) => e.m[i] === 'water')) Sfx.play('shield');
+      // each move has its own sound; flame and wind swell, so they start a little early and peak on the hit
+      const LEAD = 200, swell = ['fire', 'wind'].find((m) => acts.some((i) => e.m[i] === m && !e.stopped[i]));
+      await wait((acts.some(grand) ? T.windupBig : T.windup) - LEAD); if (t !== token) return;
+      if (swell) Sfx.play(swell);
+      await wait(LEAD); if (t !== token) return;
     }
     /** One wave of attacks: strike together, then for each that connects a held moment and the consequences. */
     const wave = async (who, travel) => {
+      if (!travel && who.some((i) => e.m[i] === 'earth')) Sfx.play('earth');
+      if (travel && acts.some((i) => e.m[i] === 'fire' && !e.stopped[i])) Sfx.play('wind'); // the flame had the wind-up sound
       who.forEach((i) => F.strike(i, e.m[i], travel ? e.end[i] : e.mid[1 - i], travel || e.landed[i] || e.turned[i], grand(i)));
       if (travel) who.forEach((i) => { $('spF' + i).classList.add('dash'); put(i, e.end[i]); });
       await wait(travel ? T.dash : T.strike); if (t !== token) return;
@@ -137,11 +143,11 @@
       }
       const big = hits.some((i) => e.dmg[e.turned[i] ? i : 1 - i] > 1);
       hits.forEach((i) => { if (e.turned[i]) F.turned(i, e.m[i]); F.impact(e.turned[i] ? i : 1 - i, e.m[i], big); });
-      Sfx.play(hits.some((i) => e.turned[i]) ? 'pop' : hits.some((i) => e.m[i] === 'earth') ? 'thunk' : 'hit');
+      Sfx.play(hits.some((i) => e.turned[i]) ? 'splash' : hits.some((i) => e.m[i] === 'earth') ? 'thunk' : 'hit');
       result();
       F.slowmo(big ? T.slowBig : T.slow);
       await wait(big ? T.slowBig : T.slow); if (t !== token) return;
-      [0, 1].forEach((i) => { if (e.push[i]) { put(i, e.end[i]); if (e.fell[i]) { F.plunge(i); Sfx.play('close'); } } });
+      [0, 1].forEach((i) => { if (e.push[i]) { put(i, e.end[i]); if (e.fell[i]) { F.plunge(i); Sfx.play('wind'); } } });
       await wait(e.fell[0] || e.fell[1] ? T.plunge : T.knock);
     };
     const quick = acts.filter((i) => (e.m[i] === 'fire' || e.m[i] === 'earth') && !e.stopped[i]), dash = acts.filter((i) => e.m[i] === 'wind' && !e.stopped[i]);
