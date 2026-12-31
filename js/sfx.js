@@ -11,7 +11,8 @@
     correct: ['sfx/correct'], wrong: ['sfx/wrong'], // one fixed sound each: kids learn "coin ding = right", so no random variants here
     click: ['sfx/click'], open: ['sfx/open'],
     close: ['sfx/close'], step: ['sfx/step'], solved: ['sfx/solved'], level: ['sfx/level'], place: ['sfx/place'], card: ['sfx/card_soft'],
-    lose: ['sfx/lose'], hurt: ['sfx/hurt'], hit: ['sfx/hit'], pop: ['sfx/pop'], flip: ['sfx/flip'], win: ['sfx/win00', 'sfx/win08'],
+    lose: ['sfx/lose'], hurt: ['sfx/hurt'], hit: ['sfx/hit_soft'], pop: ['sfx/pop'], flip: ['sfx/flip'], win: ['sfx/win00', 'sfx/win08'],
+    hop: ['sfx/sp_hop'], fire: ['sfx/sp_flame'], earth: ['sfx/sp_earth'], wind: ['sfx/sp_wind'], shield: ['sfx/sp_shield'], splash: ['sfx/sp_splash'], // Spirit Duel: one sound per move
     twang: ['sfx/bow_twang'], fly: ['sfx/arrow_fly'], thunk: ['sfx/arrow_thunk'], // Arrow Range: fixed sounds, never random
   };
   let muted = false;

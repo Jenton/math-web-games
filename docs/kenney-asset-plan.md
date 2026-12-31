@@ -117,3 +117,5 @@ contour that ends high. Error sounds should do the opposite: fall, and stay low.
 
 **Sounds heard often must be low and soft (Dec 2026).** `card` (keypads, cards, the Spirit Duel reveal) was Kenney `maximize_004`: 98% of its energy above 2 kHz, and louder than most other sounds. The owner
 found it unpleasant. It is now `sfx/card_soft`, a 170 ms wooden tap around 330 Hz made by `tools/make_tap_sound.py`.
+`hit` was `knifeSlice` (99% above 2 kHz) and is now `impactPunch_medium_000`, a padded thump around 170 Hz. Spirit Duel has one sound per move (`sfx/sp_*`): hop, flame, earth, wind, shield up, and a splash when
+the shield turns an attack back. The full Kenney library is not reachable from cloud sessions; the npm package `game-sound-effects` (CC0) carries 606 of its sounds. See `tools/make_move_sounds.sh`.

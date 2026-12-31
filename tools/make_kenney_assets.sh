@@ -71,7 +71,7 @@ snd "$IM/impactGeneric_light_001.ogg" sfx/place
 # sfx/card_soft is our own sound: tools/make_tap_sound.py (maximize_004 was too shrill for a sound heard this often)
 snd "$R2/lose2.ogg"            sfx/lose
 snd "$R2/hurt2.ogg"            sfx/hurt
-snd "$RPG/knifeSlice.ogg"      sfx/hit
+# sfx/hit_soft and the Spirit Duel move sounds (sfx/sp_*): tools/make_move_sounds.sh
 snd "$I/drop_002.ogg"          sfx/pop    # soft bubble pop for Number Defense kills (the coin ding was too sharp to hear on every hit)
 snd "$RPG/bookFlip1.ogg"       sfx/flip
 # Arrow Range (fixed sounds, never random variants): string pluck for the bow, cloth swish for the flight, soft thud for the arrow landing. Hit and miss reuse sfx/correct and sfx/wrong.

@@ -23,3 +23,8 @@ All CC0 1.0 by Kenney (https://kenney.nl); every file was downscaled or converte
 
 ## Our own sounds
 - `assets/kenney/sfx/card_soft` is not from Kenney: `tools/make_tap_sound.py` generates it.
+
+## Move sounds (Spirit Duel) and the soft hit
+All CC0 1.0, taken from the npm package `game-sound-effects` 0.2.6 and trimmed and filtered by `tools/make_move_sounds.sh`.
+- **Kenney:** `sfx/sp_hop` (Digital Audio `phaseJump1`), `sfx/sp_flame` (Sci-fi Sounds `thrusterFire_003`), `sfx/sp_earth` (Sci-fi Sounds `explosionCrunch_000`), `sfx/hit_soft` (Impact Sounds `impactPunch_medium_000`).
+- **OpenGameArt authors:** `sfx/sp_wind` (`wind-3`), `sfx/sp_shield` (`bubbles-2`), `sfx/sp_splash` (`splash-2`), as named in that package, which lists them as CC0.
