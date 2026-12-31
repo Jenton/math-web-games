@@ -10,7 +10,7 @@
   const MAP = {
     correct: ['sfx/correct'], wrong: ['sfx/wrong'], // one fixed sound each: kids learn "coin ding = right", so no random variants here
     click: ['sfx/click'], open: ['sfx/open'],
-    close: ['sfx/close'], step: ['sfx/step'], solved: ['sfx/solved'], level: ['sfx/level'], place: ['sfx/place'], card: ['sfx/card'],
+    close: ['sfx/close'], step: ['sfx/step'], solved: ['sfx/solved'], level: ['sfx/level'], place: ['sfx/place'], card: ['sfx/card_soft'],
     lose: ['sfx/lose'], hurt: ['sfx/hurt'], hit: ['sfx/hit'], pop: ['sfx/pop'], flip: ['sfx/flip'], win: ['sfx/win00', 'sfx/win08'],
     twang: ['sfx/bow_twang'], fly: ['sfx/arrow_fly'], thunk: ['sfx/arrow_thunk'], // Arrow Range: fixed sounds, never random
   };

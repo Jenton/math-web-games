@@ -114,3 +114,6 @@ same family as the coin ding. The win jingles are now only `pizzicato_00` and `p
 
 **How to pick sounds from now on:** run `tools/sound_pitch.py` on any candidate success sound (and listen), and prefer a rising
 contour that ends high. Error sounds should do the opposite: fall, and stay low.
+
+**Sounds heard often must be low and soft (Dec 2026).** `card` (keypads, cards, the Spirit Duel reveal) was Kenney `maximize_004`: 98% of its energy above 2 kHz, and louder than most other sounds. The owner
+found it unpleasant. It is now `sfx/card_soft`, a 170 ms wooden tap around 330 Hz made by `tools/make_tap_sound.py`.

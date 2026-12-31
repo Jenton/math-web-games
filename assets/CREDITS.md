@@ -17,6 +17,9 @@ All CC0 1.0 by Kenney (https://kenney.nl); every file was downscaled or converte
 - **Interface Sounds:** `sfx/bow_twang` (from `pluck_001`). **RPG Audio:** `sfx/arrow_fly` (`cloth3`). **Impact Sounds:** `sfx/arrow_thunk` (`impactSoft_heavy_000`).
 
 ## Spirit Duel
-The bodies, limbs, outfits and expressions are drawn in code (`js/spiritbody.js`, `js/spiritface.js`), original to this project.
+- The bodies, limbs, outfits and expressions are drawn in code (`js/spiritbody.js`, `js/spiritface.js`), original to this project.
 - Animals (chick, frog, owl, panda, rabbit, penguin, cow, pig) are from the Kenney Animal Pack (CC0 1.0, https://kenney.nl); the files were already in `assets/kenney/animals/`. The sky uses `hills` and `cloud1-3` from the Arrow Range set (Background Elements Remastered). No new art or sound files.
 - The rules of the Classic Duel (secret simultaneous plans, damage, push, parry, crumbling edge) come from a friend's two-player prototype. The code here was written from scratch with new move names and a new theme, and a test checks that it plays out identically. That prototype has no licence file, so ask the friend before this ships widely.
+
+## Our own sounds
+- `assets/kenney/sfx/card_soft` is not from Kenney: `tools/make_tap_sound.py` generates it.
