@@ -254,6 +254,11 @@ transforms and opacity, drawn with `element.animate`, never waited on; final sta
 **Weight:** each animal has one (`WEIGHT` in `js/spiritfx.js`, chick 0.7 to cow 1.7; looks only, never rules). Heavy: long crouch, low hop, deep squash, a thud that shakes the
 arena, slower breathing, little knockback. Light: springs high with a second small bounce, flies further when hit. Every landing makes the stone dip and spring back with
 whoever is on it; heavy ones pass the dip to the next two stones. It uses the separate `translate` property so it adds to the transforms already there.
+**Bodies:** `js/spiritbody.js` puts each animal head on a drawn body with shoulders, elbows, hips and knees. A pose in `POSES` is a set of joint angles; css transitions on `.sp-j` carry the limbs between poses, so with
+Reduce motion the body simply steps from pose to pose. Attacks have two poses (wind-up `fire0`, strike `fire`). The limbs do the acting, so whole-body squash and tilt in `spiritfx.js` are halved (`soften`). New animal: add a row to `LOOK` and `EYES`.
+**Size:** the scene is laid out at phone size and scaled as one piece by `--k` (set in `js/spirit.js` from the arena's width), so effects keep using phone pixels at every size.
+**Faces:** `js/spiritface.js` draws eyes over the painted ones (focus while winding up, squeezed shut on a hit, happy after a dodge, a turned-back attack or a win, wide while falling, swirls when
+out of sparks, idle blinks). Expressions are states, so they stay on with Reduce motion; only the blink is motion. A new animal needs a row in `EYES`.
 **Scale to the event:** only a two-spark hit gets the deep 660 ms wind-up, long smear, bigger burst and camera punch, so it stands out from ordinary hits.
 The result sentence stays up by grade (`READ` in `js/spirit.js`: 3.5 s for K-1, 2.5 s for 2-3, 2 s above), and a tap on the arena, Next, or Enter ends any reading pause; the action itself is never skipped.
 

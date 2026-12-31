@@ -46,7 +46,7 @@ const log = (m) => { if (process.env.DBG) console.log(m); };
   await page.waitForSelector('.sp-mode');
   assert.strictEqual(await page.locator('.sp-mode').count(), 4, 'four modes');
   await screenChecks('menu');
-  assert.ok(await page.locator('#spF0 img').count() && await page.locator('#spF1 img').count(), 'the arena shows two fighters on the menu');
+  assert.ok(await page.locator('#spF0 .sp-pic image').count() && await page.locator('#spF1 .sp-pic image').count(), 'the arena shows two fighters on the menu');
 
   log('Classic Duel versus the computer');
   /* ---- Classic Duel versus the computer: play a whole match ---- */
