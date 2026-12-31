@@ -120,6 +120,7 @@
   /** big: this one is about to land for two sparks, so it gathers deeper and longer. */
   function windup(i, m, big) {
     const d = facing(i), x = xOf(i), ms = big ? T.windupBig : T.windup;
+    SpiritFace.set(i, 'focus', ms + 700);
     const hold = { fire: `translateX(${-d * 6}px) rotate(${-d * 10}deg) scale(1.04,.95)`, earth: 'translateY(-15px) scale(.95,1.1)', water: `translateX(${-d * 3}px) scale(1.06,.93)`, wind: big ? `translateX(${-d * 17}px) scale(1.34,.62) rotate(${-d * 9}deg)` : `translateX(${-d * 9}px) scale(1.18,.78) rotate(${-d * 5}deg)` }[m];
     const all = ms + (m === 'wind' ? 400 : 60); // wind strikes last, so it stays coiled while flame and earth go first (the next pose replaces this one)
     pose(i, [{ transform: 'none' }, { transform: hold, offset: 0.6 * ms / all }, { transform: hold }], all, OUT);
@@ -188,7 +189,7 @@
   /** The instant of contact. spirit.js then starts slowmo and waits T.slow. */
   function impact(victim, m, big) {
     const x = xOf(victim), d = facing(victim);
-    popBubble(victim);
+    popBubble(victim); SpiritFace.set(victim, 'hit', (big ? T.slowBig : T.slow) + T.knock + 250);
     const w = weight(victim), held = `translateX(${-d * 4}px) rotate(${-d * 8}deg) scale(${big ? '.72,1.2' : '.86,1.1'})`, ms = big ? 700 : 650, far = (big ? 32 : 13) / w, sq = 0.08 + 0.06 * w + (big ? 0.06 : 0);
     star(x + d * 0.2, 30, big); ring(m, x + d * 0.2, 30);
     // the flinch: held through the slow motion, then thrown back (light ones further and higher) and settled
@@ -204,27 +205,29 @@
   /** Splash shield turns an attack around: the bubble ripples and throws it back at the attacker. */
   function turned(attacker, m) {
     const s = 1 - attacker, x = xOf(s) + facing(s) * 0.45;
+    SpiritFace.set(s, 'happy', 1500);
     ring('water', x, 30); burst('water', x, 30, 10, facing(s), 44); burst(m, x, 34, 6, facing(s), 50);
     pose(s, [{ transform: 'scale(1.06,.93)' }, { transform: `translateX(${facing(s) * 7}px) scale(1.12,.94)`, offset: 0.3 }, { transform: 'none' }], 480, POP);
   }
-  function clash() { const x = (xOf(0) + xOf(1)) / 2; star(x, 26); burst('earth', x, 20, 10, 0, 34); shake(false); [0, 1].forEach((i) => pose(i, [{ transform: 'scale(1.1,.9)' }, { transform: `translateX(${-facing(i) * 10}px) rotate(${-facing(i) * 8}deg)`, offset: 0.4 }, { transform: 'none' }], 460)); }
+  function clash() { const x = (xOf(0) + xOf(1)) / 2; star(x, 26); burst('earth', x, 20, 10, 0, 34); shake(false); [0, 1].forEach((i) => SpiritFace.set(i, 'hit', 600)); [0, 1].forEach((i) => pose(i, [{ transform: 'scale(1.1,.9)' }, { transform: `translateX(${-facing(i) * 10}px) rotate(${-facing(i) * 8}deg)`, offset: 0.4 }, { transform: 'none' }], 460)); }
 
   /* ---------- endings ---------- */
   /** Over the edge: a tumble behind the clouds, then up again sitting safely on one (css .fall is that last pose). */
   function plunge(i) {
     const f = $('spF' + i), x = Math.max(-0.8, Math.min(SPL.TILES - 0.2, xOf(i))), d = facing(i);
-    f.style.setProperty('--x', x); f.classList.add('fall');
+    f.style.setProperty('--x', x); f.classList.add('fall'); SpiritFace.set(i, 'wide', T.plunge + 900);
     cam('out');
     pose(i, [{ transform: 'none', easing: OUT }, { transform: `translateY(-22px) rotate(${-d * 40}deg)`, offset: 0.16, easing: IN }, { transform: `translateY(130px) rotate(${-d * 300}deg)`, offset: 0.52 }, { transform: 'translateY(130px)', offset: 0.6, easing: POP }, { transform: 'translateY(22px) scale(.95,1.06)', offset: 0.86 }, { transform: 'translateY(34px)' }], T.plunge, 'linear');
     if (!off()) setTimeout(() => burst('dust', x, -34, 12, 0, 40), T.plunge * 0.5);
   }
   /** Out of sparks: sits down dizzy with stars going round. */
   function topple(i) {
-    const f = $('spF' + i); f.classList.add('dizzy');
+    const f = $('spF' + i); f.classList.add('dizzy'); SpiritFace.set(i, 'dizzy');
     pose(i, [{ transform: 'none' }, { transform: `translateY(-10px) rotate(${-facing(i) * 14}deg)`, offset: 0.35 }, { transform: 'translateY(0) scale(1.2,.72)', offset: 0.7 }, { transform: 'scale(1.06,.88)' }], T.topple, 'ease-in-out');
     later(T.topple * 0.7, () => land(i, xOf(i), weight(i)));
   }
   function cheer(i) {
+    SpiritFace.set(i, 'happy');
     if ($('spF' + i).classList.contains('fall')) return;
     cam(i);
     const w = weight(i), n = w < 0.9 ? 4 : heavy(i) ? 2 : 3, ms = T.cheer / n; // light: quick high hops; heavy: two big thumps
@@ -237,7 +240,7 @@
   function reset() {
     scene++;
     cam(null); $('spFx').innerHTML = '';
-    [0, 1].forEach((i) => { $('spF' + i).classList.remove('fall', 'dizzy', 'dash'); $('spF' + i).style.removeProperty('--lag'); const b = bod(i); if (b && b.getAnimations) b.getAnimations().forEach((a) => a.cancel()); });
+    [0, 1].forEach((i) => { SpiritFace.set(i, 'normal'); $('spF' + i).classList.remove('fall', 'dizzy', 'dash'); $('spF' + i).style.removeProperty('--lag'); const b = bod(i); if (b && b.getAnimations) b.getAnimations().forEach((a) => a.cancel()); });
   }
 
   root.SpiritFx = { T, setWeight, hopMs, cam, hop, windup, strike, whiff, impact, slowmo, turned, clash, plunge, topple, cheer, crumble, reset };

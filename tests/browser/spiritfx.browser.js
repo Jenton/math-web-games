@@ -29,6 +29,17 @@ const { serve } = require('../helpers/static-server.js');
     });
     const w = await page.evaluate(() => { const F = SpiritFx, at = (a) => { F.setWeight(0, a); return F.hopMs(0); }, r = [at('chick'), at('owl'), at('cow')]; F.setWeight(0, 'rabbit'); return r; });
     assert.ok(w[2] > w[1] && w[1] >= w[0] && w[2] < 700, 'a heavy spirit takes longer to hop, but never drags: ' + w);
+    // faces: every animal in the game has eyes mapped, every expression draws something, and the drawing lies exactly on the picture
+    const faces = await page.evaluate(() => {
+      const used = Object.values(SPL.PERSONAS).map((p) => p.art).concat(['rabbit', 'penguin', 'cow', 'pig']), bad = [];
+      used.forEach((a) => { if (!SpiritFace.EYES[a]) bad.push(a + ' has no eyes'); ['focus', 'hit', 'happy', 'wide', 'dizzy', 'blink'].forEach((k) => { if (!/<(path|circle)/.test(SpiritFace.draw(a, k)) || /NaN/.test(SpiritFace.draw(a, k))) bad.push(a + ' ' + k); }); });
+      const p = document.querySelector('#spF0 img').getBoundingClientRect(), f = document.querySelector('#spF0 .sp-face').getBoundingClientRect();
+      if (Math.abs(p.width - f.width) > 1 || Math.abs(p.height - f.height) > 1) bad.push('the face is not on the picture');
+      SpiritFace.set(0, 'hit'); if (!document.querySelector('#spF0 .sp-face').innerHTML) bad.push('no face shown');
+      SpiritFace.set(0, 'wide');
+      return bad;
+    });
+    assert.deepStrictEqual(faces, [], 'faces');
     assert.strictEqual(await page.locator('.sp-fighter.fall').count(), 2, 'a spirit that went over the edge ends sitting in the clouds');
     await page.waitForTimeout(3300);
     assert.strictEqual(await page.locator('#spFx > *').count(), 0, 'every effect removed itself');
