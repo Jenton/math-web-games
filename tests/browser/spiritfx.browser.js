@@ -29,12 +29,22 @@ const { serve } = require('../helpers/static-server.js');
     });
     const w = await page.evaluate(() => { const F = SpiritFx, at = (a) => { F.setWeight(0, a); return F.hopMs(0); }, r = [at('chick'), at('owl'), at('cow')]; F.setWeight(0, 'rabbit'); return r; });
     assert.ok(w[2] > w[1] && w[1] >= w[0] && w[2] < 700, 'a heavy spirit takes longer to hop, but never drags: ' + w);
+    // bodies: every pose lands on real numbers, keeps a foot near the ground, and the scene grows with a wide window
+    const bodies = await page.evaluate(() => {
+      const bad = [], el = document.querySelector('#spF0 .sp-pic');
+      Object.keys(SpiritBody.POSES).forEach((p) => { SpiritBody.apply(el, p); el.querySelectorAll('.sp-j').forEach((g) => { if (!g.style.transform || /NaN|undefined/.test(g.style.transform)) bad.push(p + ': ' + g.getAttribute('class')); }); });
+      return bad;
+    });
+    assert.deepStrictEqual(bodies, [], 'poses');
+    const size = page.viewportSize(), tall = () => page.evaluate(() => document.querySelector('#spF0 .sp-pic').getBoundingClientRect().height);
+    const small = await tall(); await page.setViewportSize({ width: 1440, height: 900 }); await page.waitForTimeout(200);
+    assert((await tall()) > small * 1.7, 'the spirits are bigger on a desktop'); await page.setViewportSize(size); await page.waitForTimeout(200);
     // faces: every animal in the game has eyes mapped, every expression draws something, and the drawing lies exactly on the picture
     const faces = await page.evaluate(() => {
       const used = Object.values(SPL.PERSONAS).map((p) => p.art).concat(['rabbit', 'penguin', 'cow', 'pig']), bad = [];
       used.forEach((a) => { if (!SpiritFace.EYES[a]) bad.push(a + ' has no eyes'); ['focus', 'hit', 'happy', 'wide', 'dizzy', 'blink'].forEach((k) => { if (!/<(path|circle)/.test(SpiritFace.draw(a, k)) || /NaN/.test(SpiritFace.draw(a, k))) bad.push(a + ' ' + k); }); });
-      const p = document.querySelector('#spF0 img').getBoundingClientRect(), f = document.querySelector('#spF0 .sp-face').getBoundingClientRect();
-      if (Math.abs(p.width - f.width) > 1 || Math.abs(p.height - f.height) > 1) bad.push('the face is not on the picture');
+      used.forEach((a) => { if (!SpiritBody.LOOK[a]) bad.push(a + ' has no body'); });
+      if (document.querySelector('#spF0 .sp-face').parentNode !== document.querySelector('#spF0 image').parentNode) bad.push('the face is not on the picture');
       SpiritFace.set(0, 'hit'); if (!document.querySelector('#spF0 .sp-face').innerHTML) bad.push('no face shown');
       SpiritFace.set(0, 'wide');
       return bad;
@@ -43,7 +53,7 @@ const { serve } = require('../helpers/static-server.js');
     assert.strictEqual(await page.locator('.sp-fighter.fall').count(), 2, 'a spirit that went over the edge ends sitting in the clouds');
     await page.waitForTimeout(3300);
     assert.strictEqual(await page.locator('#spFx > *').count(), 0, 'every effect removed itself');
-    const seen = await page.evaluate(() => [0, 1].every((i) => { const a = document.querySelector('#spArena').getBoundingClientRect(), b = document.querySelector('#spF' + i + ' img').getBoundingClientRect(); return b.width > 0 && b.right > a.left && b.left < a.right && b.top < a.bottom; }));
+    const seen = await page.evaluate(() => [0, 1].every((i) => { const a = document.querySelector('#spArena').getBoundingClientRect(), b = document.querySelector('#spF' + i + ' .sp-pic image').getBoundingClientRect(); return b.width > 0 && b.right > a.left && b.left < a.right && b.top < a.bottom; }));
     assert.ok(seen, 'both spirits are in view after a fall');
     await page.click('#spModes'); await page.click('[data-mode=classic]'); await page.click('[data-opp=bold]'); await page.waitForSelector('.sp-moves');
     await plan(page); await page.waitForTimeout(4300); // the first beat is being acted out

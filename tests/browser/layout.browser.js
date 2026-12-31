@@ -13,6 +13,8 @@ const SIZES = [
 const FITS_ALLOWED_OVERFLOW = 40; // px; the page may scroll a hair past the window
 const SKIP_FIT = new Set(['defense']); // the tower board is taller than a laptop window by design (it is capped, not split)
 
+const STACKED_PORTRAIT = new Set(['spirit']); // on an upright tablet the arena goes on top at full width, with the moves below (css/spirit.css)
+
 (async () => {
   const server = await serve();
   const browser = await chromium.launch();
@@ -51,8 +53,9 @@ const SKIP_FIT = new Set(['defense']); // the tower board is taller than a lapto
       }
       rows.push({ size: sz.name, game: g, ...m });
       assert.strictEqual(m.hOverflow, false, g + ' overflows sideways on ' + sz.name);
-      if (sz.side && m.hasSplit) assert.strictEqual(m.sideBySide, true, g + ' should be side by side on ' + sz.name);
-      if (!sz.side && m.hasSplit) assert.strictEqual(m.sideBySide, false, g + ' should stack on ' + sz.name);
+      const side = sz.side && !(sz.name === 'iPad portrait' && STACKED_PORTRAIT.has(g));
+      if (side && m.hasSplit) assert.strictEqual(m.sideBySide, true, g + ' should be side by side on ' + sz.name);
+      if (!side && m.hasSplit) assert.strictEqual(m.sideBySide, false, g + ' should stack on ' + sz.name);
       if (sz.fits && m.hasSplit && !SKIP_FIT.has(g)) assert(m.scrollH <= sz.height + FITS_ALLOWED_OVERFLOW, g + ' should fit the ' + sz.name + ' window without scrolling (page ' + m.scrollH + ' px tall, window ' + sz.height + ')');
     }
     await ctx.close();

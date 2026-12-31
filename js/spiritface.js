@@ -1,5 +1,5 @@
 /* Spirit Duel faces: expressions drawn over the animals' own eyes (each animal is one picture, so there are no separate parts to swap).
- * An SVG with the same box as the picture covers the painted eyes with the colour around them and draws new ones. "normal" draws nothing: the picture shows through.
+ * A group on top of the picture (js/spiritbody.js draws both, in picture pixels) covers the painted eyes with the colour around them and draws new ones. "normal" draws nothing: the picture shows through.
  * An expression is a state, not motion, so it also shows with Reduce motion on (only the idle blink is motion).
  *   focus: winding up    hit: squeezed shut    happy: dodged, turned an attack round, or won    wide: falling    dizzy: out of sparks    blink: idle */
 (function (root) {
@@ -53,8 +53,8 @@
   }
   /** A new animal steps in. */
   function wear(i, animal) {
-    const el = svg(i), e = EYES[animal]; if (!el) return;
-    el.dataset.animal = animal; if (e) el.setAttribute('viewBox', `0 0 ${e.w} ${e.h}`);
+    const el = svg(i); if (!el) return;
+    el.dataset.animal = animal;
     set(i, 'normal');
   }
   /** Idle life: now and then a spirit with nothing else on its face blinks. */

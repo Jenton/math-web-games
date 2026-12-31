@@ -41,9 +41,9 @@
   function buildArena() {
     const tiles = $('spTiles');
     tiles.innerHTML = Array.from({ length: SPL.TILES }, () => '<i class="sp-tile"></i>').join('');
-    [0, 1].forEach((i) => { $('spF' + i).innerHTML = `<span class="sp-bod"><span class="sp-pic"><img alt="" draggable="false"><svg class="sp-face" aria-hidden="true"></svg></span><span class="sp-dizzy" aria-hidden="true">✦ ✦ ✦</span></span><span class="sp-acts"></span>`; });
+    [0, 1].forEach((i) => { $('spF' + i).innerHTML = `<span class="sp-bod"><span class="sp-dizzy" aria-hidden="true">✦ ✦ ✦</span></span><span class="sp-acts"></span>`; });
   }
-  function setFighter(i, a, name) { const f = $('spF' + i); f.querySelector('img').src = art(a); f.setAttribute('aria-label', name); f.classList.toggle('big', a === 'cow'); SpiritFx.setWeight(i, a); SpiritFace.wear(i, a); }
+  function setFighter(i, a, name) { const f = $('spF' + i); f.setAttribute('aria-label', name); f.classList.toggle('big', a === 'cow'); SpiritFx.setWeight(i, a); SpiritBody.wear(i, a); }
   /** Draw a position at rest. up = false keeps everyone's pose (the edge is crumbling mid-scene). */
   function drawArena(R, up) {
     if (up !== false) SpiritFx.reset();
@@ -152,6 +152,7 @@
     const out = [0, 1].filter((i) => e.hp[i] <= 0 && !e.fell[i]);
     out.forEach(F.topple);
     await linger(Math.max(700, readMs() - (Date.now() - shown))); if (t !== token) return;
+    F.rest();
     clearActs();
   }
 
@@ -498,6 +499,10 @@
     $('spBack').addEventListener('click', exit);
     $('spModes').addEventListener('click', toModes);
     $('spArena').addEventListener('click', skip);
+    // The scene is drawn for a phone (about 380 px wide) and scaled up as one piece on bigger screens: --k is how much. Capped so a short laptop window still shows all of it.
+    const fit = () => { const w = $('spArena').clientWidth; if (w) $('spArena').style.setProperty('--k', Math.max(1, Math.min(w / 380, (window.innerHeight - 120) / 240)).toFixed(3)); };
+    if (root.ResizeObserver) new ResizeObserver(fit).observe($('spArena'));
+    window.addEventListener('resize', fit); fit();
     SpiritFace.blinking();
     Keys.on('spirit', onKey);
     Keys.hint($('spPanel').parentElement, 'Keyboard: 1 to 6 pick a move, Backspace takes one back, Enter locks it in. On the menus, a number picks a choice and Enter goes on.');
