@@ -75,6 +75,29 @@ const log = (m) => { if (process.env.DBG) console.log(m); };
   await menu();
 
   log('Classic Duel with a friend');
+  /* ---- the arrows point the way each spirit really travels: the left one's "closer" goes right, the right one's goes left ---- */
+  const arrows = await page.evaluate(async () => {
+    const seen = {}, spots = [0, 1].map((i) => document.querySelector('#spF' + i + ' .sp-acts'));
+    const dir = (g) => (g.hasAttribute('transform') ? 'left' : 'right');
+    const look = () => spots.forEach((el, i) => { const g = el.querySelector('.mv-hop > g'); if (g) seen[i] = dir(g); });
+    const mo = new MutationObserver(look); spots.forEach((el) => mo.observe(el, { childList: true })); window.__arrows = () => { look(); mo.disconnect(); return seen; };
+  });
+  await page.click('[data-mode=classic]'); await page.click('[data-opp=friend]'); await page.fill('#spN1', 'Bo'); await page.click('#spNf button');
+  const mirrored = {};
+  for (let n = 0; n < 2; n++) {
+    await page.waitForSelector('#spOk, .sp-moves'); if (await page.locator('#spOk').count()) await page.click('#spOk');
+    await page.waitForSelector('.sp-moves');
+    const side = (await text('.sp-st')).includes('on the right') ? 1 : 0;
+    mirrored[side] = await page.locator('.sp-moves [data-m=hop] svg > g[transform]').count();
+    for (const m of ['hop', 'back', 'water']) await page.click(`.sp-moves [data-m=${m}]`);
+    await page.click('#spLock');
+  }
+  assert.deepStrictEqual(mirrored, { 0: 0, 1: 1 }, 'the move buttons show each player their own direction');
+  if (await page.locator('#spOk').count()) await page.click('#spOk');
+  await settle();
+  assert.deepStrictEqual(await page.evaluate(() => window.__arrows()), { 0: 'right', 1: 'left' }, 'revealed arrows match the hop');
+  await menu();
+
   /* ---- Classic Duel with a friend: the phone is passed and the other plan stays hidden ---- */
   await page.click('[data-mode=classic]'); await page.click('[data-opp=friend]'); await page.fill('#spN1', 'Bo'); await page.click('#spNf button');
   await page.waitForSelector('#spOk');

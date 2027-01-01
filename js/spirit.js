@@ -27,7 +27,8 @@
     water: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/><path d="M9 14a3 3 0 0 0 3 3"/>',
     wind: '<path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h8"/>',
   };
-  const ico = (m) => `<svg viewBox="0 0 24 24" class="mv-${m}" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICON[m]}</g></svg>`;
+  /** side 1 is the spirit on the right, who faces left: moves that travel are mirrored, so the arrow points the way the spirit really goes. */
+  const ico = (m, side) => `<svg viewBox="0 0 24 24" class="mv-${m}" aria-hidden="true"><g${side === 1 && ['hop', 'back', 'wind'].includes(m) ? ' transform="matrix(-1 0 0 1 24 0)"' : ''} fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICON[m]}</g></svg>`;
   const mvName = (m) => SPL.MOVES[m].name;
 
   /* ---------- screen plumbing ---------- */
@@ -67,7 +68,7 @@
     $('spFx').appendChild(f); setTimeout(() => f.remove(), 1100);
   }
   const clearActs = () => document.querySelectorAll('.sp-acts').forEach((a) => (a.innerHTML = ''));
-  function showAct(i, m) { $('spF' + i).querySelector('.sp-acts').innerHTML = `<span class="sp-act ${m}">${ico(m)}</span>`; }
+  function showAct(i, m) { $('spF' + i).querySelector('.sp-acts').innerHTML = `<span class="sp-act ${m}">${ico(m, i)}</span>`; }
   const hideActs = (L) => { for (const i of [0, 1]) $('spF' + i).querySelector('.sp-acts').innerHTML = `<span class="sp-act q">${Array(L).fill('?').join(' ')}</span>`; };
 
   /* Pauses for reading. They are the same with Reduce motion on (a pause is not animation), and a tap on the arena, the "Next" button or Enter ends the one that is running.
@@ -89,7 +90,7 @@
   }
   function revealMove(i, k, m) {
     const el = $('spR' + i + '-' + k);
-    if (el) { el.className = 'b' + i; el.innerHTML = ico(m) + mvName(m); }
+    if (el) { el.className = 'b' + i; el.innerHTML = ico(m, i) + mvName(m); }
     showAct(i, m);
   }
   const markBeat = (k) => document.querySelectorAll('#spPanel .sp-beats span').forEach((el) => el.classList.toggle('now', el.id.endsWith('-' + k)));
@@ -200,9 +201,9 @@
     const side = o.side == null ? 0 : o.side;
     const draw = () => {
       const full = pick.length === o.L;
-      panel(`${o.head || ''}<div class="sp-slots">${Array.from({ length: o.L }, (_, k) => `<button type="button" data-k="${k}" class="${pick[k] ? 'b' + side : ''}" ${pick[k] ? '' : 'disabled'} aria-label="Beat ${k + 1}${pick[k] ? ': ' + mvName(pick[k]) + ', tap to remove' : ' (empty)'}">${pick[k] ? ico(pick[k]) + '<span>' + mvName(pick[k]) + '</span>' : k + 1}</button>`).join('')}</div>
+      panel(`${o.head || ''}<div class="sp-slots">${Array.from({ length: o.L }, (_, k) => `<button type="button" data-k="${k}" class="${pick[k] ? 'b' + side : ''}" ${pick[k] ? '' : 'disabled'} aria-label="Beat ${k + 1}${pick[k] ? ': ' + mvName(pick[k]) + ', tap to remove' : ' (empty)'}">${pick[k] ? ico(pick[k], side) + '<span>' + mvName(pick[k]) + '</span>' : k + 1}</button>`).join('')}</div>
         ${o.note ? `<p class="sp-note">${o.note}</p>` : ''}
-        <div class="sp-moves">${SPL.IDS.map((m, n) => { const ok = !o.enabled || o.enabled(m); return `<button type="button" data-m="${m}" ${!ok || pick.includes(m) || full ? 'disabled' : ''} class="mv ${m}${ok ? '' : ' off'}"><span>${ico(m)}<b>${mvName(m)}</b>${SPL.MOVES[m].tag ? `<em>${SPL.MOVES[m].tag}</em>` : ''}</span><small>${ok ? SPL.MOVES[m].text : 'Not in your hand'}</small></button>`; }).join('')}</div>
+        <div class="sp-moves">${SPL.IDS.map((m, n) => { const ok = !o.enabled || o.enabled(m); return `<button type="button" data-m="${m}" ${!ok || pick.includes(m) || full ? 'disabled' : ''} class="mv ${m}${ok ? '' : ' off'}"><span>${ico(m, side)}<b>${mvName(m)}</b>${SPL.MOVES[m].tag ? `<em>${SPL.MOVES[m].tag}</em>` : ''}</span><small>${ok ? SPL.MOVES[m].text : 'Not in your hand'}</small></button>`; }).join('')}</div>
         <button type="button" class="btn big go b${side}" id="spLock" ${full ? '' : 'disabled'}>${full ? esc(o.lockText || 'Lock it in') : `Pick ${o.L - pick.length} more`}</button>`, 'plan');
       tapAll('#spPanel [data-m]', (b) => { Sfx.play('click'); add(b.dataset.m); });
       tapAll('#spPanel [data-k]', (b) => { Sfx.play('click'); pick.splice(+b.dataset.k, 1); draw(); });
@@ -390,7 +391,7 @@
   }
   function puzzleBeat() {
     const p = S.p;
-    document.querySelectorAll('.sp-acts')[1].innerHTML = `<span class="sp-act q">${p.truth.map((m) => ico(m)).join('')}</span>`;
+    document.querySelectorAll('.sp-acts')[1].innerHTML = `<span class="sp-act q">${p.truth.map((m) => ico(m, 1)).join('')}</span>`;
     planner({
       L: p.L, side: 0, initial: S.lastBeat,
       head: `<h2>Now beat it</h2><p class="sp-note">Their plan: <b>${esc(SPL.planText(p.truth))}</b>. Win the exchange: leave them with fewer sparks than you, or bump them off.</p>`,
@@ -463,7 +464,7 @@
       },
     });
   }
-  const bossHistory = () => (S.hist.length ? `<div class="sp-hist"><b>What the boss did</b>${S.hist.map((h, i) => `<div><span>${i + 1}.</span> You started ${ico(h.you[0])} and finished ${ico(h.you[h.you.length - 1])} · boss started ${ico(h.boss[0])} <small>(${h.gap === 1 ? 'next to you' : h.gap + ' apart'})</small></div>`).join('')}</div>` : '');
+  const bossHistory = () => (S.hist.length ? `<div class="sp-hist"><b>What the boss did</b>${S.hist.map((h, i) => `<div><span>${i + 1}.</span> You started ${ico(h.you[0])} and finished ${ico(h.you[h.you.length - 1])} · boss started ${ico(h.boss[0], 1)} <small>(${h.gap === 1 ? 'next to you' : h.gap + ' apart'})</small></div>`).join('')}</div>` : '');
   function bossAfter() {
     drawArena(S.R); drawHud(S.R);
     const can = S.hist.length >= 2;
